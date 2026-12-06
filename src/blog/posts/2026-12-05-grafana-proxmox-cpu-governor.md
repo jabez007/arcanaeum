@@ -161,7 +161,7 @@ This was already becoming more useful than my collection of tmux windows.
 
 ## Adding Proxmox: the connection that wasn't
 
-Those who followed my [original Proxmox installation adventure](https://archonsarcanaeum.xyz/#/blog/proxmox-laptop-install) might remember that my hypervisor isn't some glorious rack-mounted enterprise server.
+Those who followed my [original Proxmox installation adventure](#/blog/proxmox-laptop-install) might remember that my hypervisor isn't some glorious rack-mounted enterprise server.
 
 It's an old laptop.
 
@@ -736,8 +736,8 @@ And perhaps `lapprox` can finally stop auditioning for a secondary career as a s
 
 ## References and further reading
 
-- [ProxMox Laptop Install](https://archonsarcanaeum.xyz/#/blog/proxmox-laptop-install)
-- [Laptop Lid Interlude](https://archonsarcanaeum.xyz/#/blog/laptop-lid-interlude)
+- [ProxMox Laptop Install](#/blog/proxmox-laptop-install)
+- [Laptop Lid Interlude](#/blog/laptop-lid-interlude)
 - [btop](https://github.com/aristocratos/btop)
 - [Grafana Cloud](https://grafana.com/products/cloud/)
 - [Grafana Alloy](https://github.com/grafana/alloy)
