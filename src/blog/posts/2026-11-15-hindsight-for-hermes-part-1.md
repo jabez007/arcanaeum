@@ -16,7 +16,7 @@ excerpt: |
   memory server to run on another machine, and Hermes wrote the installer. Codex fitted it to the real laptop,
   and then one of Codex's own recovery steps broke the next step.
 featured: false
-draft: true
+draft: false
 ---
 
 # Hindsight for Hermes, Part 1: My Agent Wrote Its Own Memory Installer
