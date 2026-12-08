@@ -464,7 +464,7 @@ I don't need to reboot the hypervisor just to demonstrate that I know how to reb
 
 ## The experiment continues
 
-The monitoring has only been collecting data for a short time. With `schedutil` active, light workloads averaged a reported frequency of about 1.3 GHz, and some periods of sustained CPU activity peaked around 75–85°C instead of the 90s I'd been seeing.
+The monitoring has only been collecting data for a short time. With `schedutil` active, light workloads averaged a reported frequency of about 1.3 GHz, and some periods of sustained CPU activity peaked around 75 to 85°C instead of the 90s I'd been seeing.
 
 That's promising, but it isn't proof. The workloads weren't identical, the cooling may have been catching up, and the rolling 24-hour statistics still included readings from before the change. As much as I'd like to declare victory on the first graph that agrees with my hypothesis, the point of collecting the telemetry was to stop guessing.
 
@@ -478,6 +478,8 @@ After at least a full day of normal use, I'm looking for:
 
 If that's not enough, disabling boost or looking at the physical cooling comes next. One variable at a time.
 
+**Update, December 8.** The full day of data is in, and the governor alone wasn't enough. With `schedutil` and boost still on, the 24-hour mean was 74.7°C and the peak reached 95.8°C, no better than the `performance` readings above. [Part II](#/blog/proxmox-cpu-boost) covers what happened when I turned boost off.
+
 ## What btop couldn't tell me
 
 I started this because flipping between tmux windows was annoying. I ended up with one dashboard for both machines, a fan I still can't see, and a CPU governor that no longer asks for maximum frequency all the time.
@@ -490,7 +492,7 @@ A few things I'll remember:
 
 **Missing data isn't zero.** A stopped fan and a fan you can't read are different problems, and I don't need to reverse-engineer an embedded controller to fill one dashboard panel.
 
-I've been running this Proxmox host since June 2025. The heat probably isn't new. I just couldn't see it before.
+OpenClaw and then Hermes Agent have kept this host busy since the spring. The heat probably isn't new. I just couldn't see it before.
 
 I still have btop installed, and I'm keeping it. But now, when I wonder what my homelab was doing while I wasn't looking, I can find out.
 
