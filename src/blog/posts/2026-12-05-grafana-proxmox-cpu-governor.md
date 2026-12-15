@@ -73,7 +73,7 @@ Alloy embeds Prometheus Node Exporter in its [`prometheus.exporter.unix`](https:
 node_thermal_zone_temp
 ```
 
-I added a time-series panel to the CPU section of the Linux Server dashboard and watched the temperature hover around 55–60°C.
+I added a time-series panel to the CPU section of the Linux Server dashboard and watched the temperature hover around 55 to 60°C.
 
 Simple enough, except that a temperature sensor isn't necessarily a CPU temperature sensor. Running `sensors` locally showed several readings:
 
