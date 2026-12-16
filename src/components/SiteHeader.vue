@@ -1,3 +1,6 @@
+<script setup lang="ts">
+import ArchiveSpellbook from "./ArchiveSpellbook.vue";
+</script>
 <template>
   <header class="masthead">
     <RouterLink class="brand" to="/"
@@ -12,12 +15,14 @@
       <RouterLink to="/#tools">Tools</RouterLink>
       <RouterLink to="/about">About</RouterLink>
       <a href="https://github.com/jabez007">GitHub ↗</a>
+      <ArchiveSpellbook />
     </nav>
   </header>
 </template>
 
 <style scoped>
 .masthead {
+  position: relative;
   margin: 0 auto;
   width: min(88%, 1190px);
   padding: 1.5rem 0;
@@ -39,6 +44,7 @@
   color: var(--arcanaeum-text);
 }
 nav {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: clamp(0.65rem, 3vw, 2rem);
@@ -57,6 +63,12 @@ nav a[aria-current="page"]:not([href*="#tools"]) {
   text-underline-offset: 5px;
 }
 @media (max-width: 760px) {
+  nav {
+    width: 100%;
+  }
+  .brand {
+    max-width: calc(100% - 2.25rem);
+  }
   .masthead {
     padding: 1rem 0;
   }

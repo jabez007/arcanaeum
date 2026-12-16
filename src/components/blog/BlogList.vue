@@ -4,6 +4,8 @@ import { useRoute, useRouter, type LocationQueryRaw } from "vue-router";
 import { formatMonth, formatDate } from "@/blog/utils/date";
 import { laptop } from "@/blog/investigations";
 import { useBlog } from "@/blog/composables/use-blog";
+import { useBookmarks } from "@/blog/composables/use-bookmarks";
+import NoteConstellation from "./NoteConstellation.vue";
 import LaptopPlate from "@/components/LaptopPlate.vue";
 import TagSelect from "./TagSelect.vue";
 
@@ -11,12 +13,15 @@ const { allTags, allAuthors, posts, loadPosts, filterPostsByFilters } = useBlog(
 loadPosts();
 const route = useRoute();
 const router = useRouter();
+const { bookmarks, temporary } = useBookmarks();
+const savedOnly = computed(() => route.query.saved === "1");
+const chart = computed(() => route.query.view === "stars");
 const param = (name: string) => String(route.query[name] ?? "");
 function update(changes: LocationQueryRaw) {
-  router.replace({ query: { ...route.query, page: undefined, ...changes } });
+  router.replace({ query: { ...route.query, star: undefined, page: undefined, ...changes } });
 }
 const tags = computed(() => param("tags").split(",").filter(Boolean));
-const filtered = computed(() =>
+const matching = computed(() =>
   filterPostsByFilters({
     search: param("q").trim(),
     tags: tags.value,
@@ -24,8 +29,15 @@ const filtered = computed(() =>
     featured: param("featured") === "1" || undefined,
   }),
 );
+const filtered = computed(() =>
+  savedOnly.value
+    ? matching.value.filter((post) => bookmarks.value.has(post.slug))
+    : matching.value,
+);
 const hasFilters = computed(() =>
-  Boolean(param("q") || tags.value.length || param("author") || param("featured")),
+  Boolean(
+    savedOnly.value || param("q") || tags.value.length || param("author") || param("featured"),
+  ),
 );
 const getTagCount = (tag: string) =>
   posts.value.filter((p) => p.frontmatter.tags?.includes(tag)).length;
@@ -37,6 +49,12 @@ const page = computed(() =>
 const entries = computed(() =>
   filtered.value.slice((page.value - 1) * perPage, page.value * perPage),
 );
+function toggleTag(tag: string) {
+  const next = tags.value.includes(tag)
+    ? tags.value.filter((item) => item !== tag)
+    : [...tags.value, tag];
+  update({ tags: next.join(",") || undefined });
+}
 function changePage(next: number) {
   update({ page: next });
   document.getElementById("results")?.focus();
@@ -47,7 +65,7 @@ function changePage(next: number) {
   <div class="archive">
     <h1>Commits &amp; Conjurations</h1>
     <p class="subtitle">Field notes from my homelab. <a href="/rss.xml">RSS ↗</a></p>
-    <section class="series" v-if="!hasFilters && page === 1">
+    <section class="series" v-if="!chart && !hasFilters && page === 1">
       <LaptopPlate />
       <div>
         <h2>{{ laptop.title }}</h2>
@@ -97,54 +115,70 @@ function changePage(next: number) {
         </div>
       </details>
     </div>
+    <div class="modes">
+      <button :aria-pressed="!chart" @click="update({ view: undefined })">List</button>
+      <button :aria-pressed="chart" @click="update({ view: 'stars' })">Constellation</button>
+      <button :aria-pressed="savedOnly" @click="update({ saved: savedOnly ? undefined : '1' })">
+        Bookmarks ({{ bookmarks.size }})
+      </button>
+    </div>
+    <p v-if="temporary && savedOnly">Bookmarks are available in this tab until you reload.</p>
     <div class="results" id="results" tabindex="-1">
       <span role="status"
         >{{ filtered.length }} {{ filtered.length === 1 ? "note" : "notes"
         }}{{ tags.length ? " tagged " + tags.join(", ") : ""
         }}{{ param("featured") === "1" ? " · Featured" : "" }}</span
       >
-      <button v-if="hasFilters" @click="router.replace('/blog')">Clear filters</button>
-    </div>
-    <p v-if="!filtered.length">No matching field notes. Try fewer tags or a different search.</p>
-    <template v-for="(post, index) in entries" :key="post.slug">
-      <h2
-        v-if="
-          !param('q') &&
-          (!index ||
-            formatMonth(entries[index - 1].frontmatter.date) !== formatMonth(post.frontmatter.date))
-        "
-        class="month"
+      <button
+        v-if="hasFilters"
+        @click="router.replace({ path: '/blog', query: { view: route.query.view } })"
       >
-        {{ formatMonth(post.frontmatter.date) }}
-      </h2>
-      <article>
-        <h2>
-          <RouterLink :to="{ path: '/blog/' + post.slug, query: route.query }">{{
-            post.frontmatter.title
-          }}</RouterLink>
-        </h2>
-        <small
-          ><time :datetime="post.frontmatter.date">{{ formatDate(post.frontmatter.date) }}</time> ·
-          {{ post.readingTime }} min</small
+        Clear filters
+      </button>
+    </div>
+    <p v-if="savedOnly && !bookmarks.size">
+      Open a field note and choose Bookmark to keep it here.
+    </p>
+    <p v-else-if="!filtered.length">
+      No matching field notes. Try fewer tags or a different search.
+    </p>
+    <NoteConstellation v-if="chart && entries.length" :posts="entries" />
+    <template v-else>
+      <template v-for="(post, index) in entries" :key="post.slug">
+        <h2
+          v-if="
+            !param('q') &&
+            (!index ||
+              formatMonth(entries[index - 1].frontmatter.date) !==
+                formatMonth(post.frontmatter.date))
+          "
+          class="month"
         >
-        <p>{{ post.frontmatter.excerpt }}</p>
-        <div class="topics">
-          <button
-            v-for="tag in post.frontmatter.tags?.slice(0, 3)"
-            :key="tag"
-            :aria-pressed="tags.includes(tag)"
-            @click="
-              update({
-                tags: tags.includes(tag)
-                  ? tags.filter((t) => t !== tag).join(',') || undefined
-                  : [...tags, tag].join(','),
-              })
-            "
+          {{ formatMonth(post.frontmatter.date) }}
+        </h2>
+        <article>
+          <h2>
+            <RouterLink :to="{ path: '/blog/' + post.slug, query: route.query }">{{
+              post.frontmatter.title
+            }}</RouterLink>
+          </h2>
+          <small
+            ><time :datetime="post.frontmatter.date">{{ formatDate(post.frontmatter.date) }}</time>
+            · {{ post.readingTime }} min</small
           >
-            #{{ tag }}
-          </button>
-        </div>
-      </article>
+          <p>{{ post.frontmatter.excerpt }}</p>
+          <div class="topics">
+            <button
+              v-for="tag in post.frontmatter.tags?.slice(0, 3)"
+              :key="tag"
+              :aria-pressed="tags.includes(tag)"
+              @click="toggleTag(tag)"
+            >
+              #{{ tag }}
+            </button>
+          </div>
+        </article>
+      </template>
     </template>
     <nav v-if="pages > 1" aria-label="Archive pages">
       <button :disabled="page === 1" @click="changePage(page - 1)">Previous</button>
@@ -251,6 +285,25 @@ select {
   font-size: 0.9rem;
   justify-content: space-between;
   margin-bottom: 1rem;
+}
+.modes {
+  display: flex;
+  gap: 0.7rem 1.25rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--archive-rule);
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+}
+.modes button {
+  padding: 0.45rem 0 0.8rem;
+}
+.modes button[aria-pressed="true"] {
+  text-decoration: none;
+  color: var(--arcanaeum-brass);
+  box-shadow: inset 0 -2px currentColor;
+}
+.modes button:last-child {
+  margin-left: auto;
 }
 .month {
   font: 1.25rem var(--arcanaeum-font-display);

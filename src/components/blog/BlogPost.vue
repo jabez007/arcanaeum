@@ -3,9 +3,11 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { formatDate } from "@/blog/utils/date";
 import { getAllPosts, getPostBySlug } from "@/blog/utils/blog-loader";
 import { getRelatedPosts } from "@/blog/utils/blog-searcher";
+import { useBookmarks } from "@/blog/composables/use-bookmarks";
 import { laptop } from "@/blog/investigations";
 import type { BlogPost } from "@/blog/types";
 
+const { bookmarks, toggleBookmark, temporary } = useBookmarks();
 const props = defineProps<{ slug: string }>();
 const post = ref<BlogPost>();
 const loading = ref(true);
@@ -91,6 +93,22 @@ async function copyExample(event: MouseEvent) {
         <template v-if="post.frontmatter.author">
           · <RouterLink to="/about">{{ post.frontmatter.author }}</RouterLink></template
         >
+        <button class="bookmark" :aria-pressed="bookmarks.has(slug)" @click="toggleBookmark(slug)">
+          <svg
+            width="17"
+            height="20"
+            viewBox="0 0 17 20"
+            stroke="currentColor"
+            :fill="bookmarks.has(slug) ? 'currentColor' : 'none'"
+            aria-hidden="true"
+          >
+            <path d="M2 1H15V18L8.5 13L2 18Z" />
+          </svg>
+          {{ bookmarks.has(slug) ? "Bookmarked" : "Bookmark" }}
+        </button>
+        <p v-if="temporary" role="status">
+          Bookmarks last until you reload this tab. Browser storage is unavailable.
+        </p>
       </header>
       <nav v-if="series" class="series" aria-label="Series">
         <h2>{{ series.title }}</h2>
@@ -155,6 +173,34 @@ async function copyExample(event: MouseEvent) {
   margin: 2.5rem auto 6rem;
   color: var(--arcanaeum-muted);
   overflow-wrap: anywhere;
+}
+.reader .bookmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 1rem;
+  vertical-align: middle;
+  padding: 0.35rem 0;
+}
+.reader .bookmark[aria-pressed="true"] {
+  color: var(--arcanaeum-brass);
+}
+.bookmark[aria-pressed="true"] svg {
+  animation: settle 0.35s ease-out;
+}
+@keyframes settle {
+  from {
+    transform: translateY(-6px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@media (max-width: 650px) {
+  .reader .bookmark {
+    display: flex;
+    margin: 0.25rem 0 0;
+  }
 }
 .progress {
   position: fixed;

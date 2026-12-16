@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { ref } from "vue";
 import AppCard from "@/components/AppCard.vue";
 import LaptopPlate from "@/components/LaptopPlate.vue";
 import PromptInjectionCanary from "@/components/PromptInjectionCanary.vue";
 import { laptop } from "@/blog/investigations";
+const active = ref("");
 </script>
 <template>
   <PromptInjectionCanary />
@@ -14,14 +16,20 @@ import { laptop } from "@/blog/investigations";
         <p class="intro">{{ laptop.introduction }}</p>
         <ol>
           <li v-for="chapter in laptop.chapters" :key="chapter.slug">
-            <RouterLink :to="'/blog/' + chapter.slug">
+            <RouterLink
+              :to="'/blog/' + chapter.slug"
+              @focus="active = chapter.number"
+              @blur="active = ''"
+              @mouseenter="active = chapter.number"
+              @mouseleave="active = ''"
+            >
               <span aria-hidden="true">{{ chapter.number }}</span>
               {{ chapter.label }}
             </RouterLink>
           </li>
         </ol>
       </div>
-      <LaptopPlate />
+      <LaptopPlate :active="active" interactive />
     </section>
     <nav id="tools" aria-label="Tools and projects" tabindex="-1">
       <AppCard

@@ -1,5 +1,25 @@
+<script setup lang="ts">
+import { ref } from "vue";
+import { laptop } from "@/blog/investigations";
+
+defineProps<{ active?: string; interactive?: boolean }>();
+const hover = ref("");
+const awake = ref(false);
+const markers = [
+  { x: 494, y: 419, line: "M350 367L403 419H475" },
+  { x: 79, y: 95, line: "M204 149L149 95H98" },
+  { x: 564, y: 272, line: "M440 307L518 272H545" },
+];
+</script>
 <template>
-  <svg aria-hidden="true" viewBox="0 0 600 510" fill="none" stroke="#afacdf">
+  <svg
+    :aria-hidden="!interactive"
+    :data-chapter="hover || active"
+    :class="{ awake }"
+    viewBox="0 0 600 510"
+    fill="none"
+    stroke="#afacdf"
+  >
     <defs>
       <linearGradient id="lid" x2="1" y2="1">
         <stop stop-color="#474372" />
@@ -48,22 +68,6 @@
       <path d="M99 331L312 274L503 328V341L293 418L99 345Z" fill="url(#lid)" />
       <path d="M99 331L312 274L503 328L293 405Z" fill="#414468" />
       <path d="M310 278L448 319L311 364L175 321Z" fill="#090d1e" />
-      <path
-        d="M312 274L296 119Q296 107 308 113L466 150Q477 152 478 164L503 328Z"
-        fill="url(#lid)"
-      />
-      <path d="M312 274L290 117Q289 106 300 109L457 149Q468 151 470 163L495 326Z" fill="#191c38" />
-      <g transform="matrix(1 .26 .145 1 302 121)">
-        <rect width="156" height="145" rx="3" fill="url(#screen)" />
-        <g stroke="#72efdc">
-          <circle cx="78" cy="72" r="52" stroke-dasharray="1 4" />
-          <circle cx="78" cy="72" r="46" />
-          <path d="M28 72Q78 11 128 72Q78 133 28 72Z" />
-          <circle cx="78" cy="72" r="27" />
-          <path d="M78 25V119M16 72H140" stroke-dasharray="2 4" />
-          <use href="#star" transform="translate(78 72) scale(1.36)" />
-        </g>
-      </g>
       <g transform="matrix(1 .3 -1.55 .49 310 282)" fill="#141831" stroke-width="1">
         <rect
           v-for="n in 65"
@@ -76,24 +80,143 @@
         />
       </g>
       <path d="M217 343L279 362L241 375L178 355Z M293 405V418 M483 342L453 353" />
-      <path d="M343 394L358 389" stroke="#72efdc" stroke-width="3" />
+      <g class="lid">
+        <path
+          d="M312 274L296 119Q296 107 308 113L466 150Q477 152 478 164L503 328Z"
+          fill="url(#lid)"
+        />
+        <path
+          d="M312 274L290 117Q289 106 300 109L457 149Q468 151 470 163L495 326Z"
+          fill="#191c38"
+        />
+        <g class="display" transform="matrix(1 .26 .145 1 302 121)">
+          <rect width="156" height="145" rx="3" fill="url(#screen)" />
+          <g stroke="#72efdc">
+            <circle cx="78" cy="72" r="52" stroke-dasharray="1 4" />
+            <circle cx="78" cy="72" r="46" />
+            <path d="M28 72Q78 11 128 72Q78 133 28 72Z" />
+            <circle cx="78" cy="72" r="27" />
+            <path d="M78 25V119M16 72H140" stroke-dasharray="2 4" />
+            <use href="#star" transform="translate(78 72) scale(1.36)" />
+          </g>
+        </g>
+      </g>
+      <path class="power" d="M343 394L358 389" stroke="#72efdc" stroke-width="3" />
     </g>
-    <g stroke="#72efdc" stroke-width="2" stroke-linecap="round">
+    <g class="wifi" stroke="#72efdc" stroke-width="2" stroke-linecap="round">
       <path d="M162 167Q204 119 246 167M175 180Q204 147 233 180M189 193Q204 176 219 193" />
       <circle cx="204" cy="206" r="3" fill="#72efdc" />
     </g>
-    <g stroke="#ecc684">
-      <path d="M350 367L403 419H475M204 149L149 95H98M440 307L518 272H545" />
-      <circle cx="350" cy="367" r="4" fill="#ecc684" />
-      <circle cx="440" cy="307" r="4" fill="#ecc684" />
-      <circle cx="494" cy="419" r="19" fill="#11152b" />
-      <circle cx="79" cy="95" r="19" fill="#11152b" />
-      <circle cx="564" cy="272" r="19" fill="#11152b" />
+    <g
+      v-for="(mark, index) in markers"
+      :key="mark.x"
+      stroke="#ecc684"
+      :transform="'translate(' + mark.x + ' ' + mark.y + ')'"
+    >
+      <path :d="mark.line" :transform="'translate(' + -mark.x + ' ' + -mark.y + ')'" />
+      <circle
+        r="19"
+        fill="#11152b"
+        :class="{ selected: (hover || active) === laptop.chapters[index].number }"
+      />
+      <text
+        y="6"
+        fill="#ecc684"
+        stroke="none"
+        font-family="Georgia"
+        font-size="19"
+        text-anchor="middle"
+      >
+        {{ laptop.chapters[index].number }}
+      </text>
+      <a
+        v-if="interactive"
+        :href="$router.resolve('/blog/' + laptop.chapters[index].slug).href"
+        :aria-label="laptop.chapters[index].label"
+        @mouseenter="hover = laptop.chapters[index].number"
+        @mouseleave="hover = ''"
+        @focus="hover = laptop.chapters[index].number"
+        @blur="hover = ''"
+      >
+        <circle r="33" fill="transparent" stroke="none" />
+      </a>
     </g>
-    <g fill="#ecc684" stroke="none" font-family="Georgia" font-size="19" text-anchor="middle">
-      <text x="494" y="425">I</text>
-      <text x="79" y="101">II</text>
-      <text x="564" y="278">III</text>
+    <g
+      v-if="interactive"
+      class="watcher"
+      role="button"
+      tabindex="0"
+      aria-label="Wake the watcher"
+      :aria-pressed="awake"
+      @click="awake = !awake"
+      @keydown.enter.prevent="awake = !awake"
+      @keydown.space.prevent="awake = !awake"
+    >
+      <circle cx="307" cy="42" r="33" stroke="none" fill="transparent" />
+      <use href="#star" transform="translate(307 42)" />
+    </g>
+    <g v-if="awake" pointer-events="none" aria-hidden="true" fill="#ecc684" stroke="none">
+      <text
+        x="300"
+        y="497"
+        text-anchor="middle"
+        font-family="var(--arcanaeum-font-display)"
+        font-size="22"
+      >
+        The watcher keeps the Spire awake.
+      </text>
+      <use
+        v-for="n in 12"
+        :key="n"
+        href="#star"
+        :transform="'rotate(' + n * 30 + ' 307 249) translate(307 19) scale(.55)'"
+      />
     </g>
   </svg>
 </template>
+
+<style scoped>
+.watcher {
+  cursor: pointer;
+}
+.watcher:hover,
+.watcher:focus-visible,
+.awake .display,
+.selected,
+[data-chapter="II"] .wifi,
+[data-chapter="III"] .power,
+[data-chapter="I"] .display {
+  filter: drop-shadow(0 0 6px #72efdc);
+}
+.selected,
+.awake .wifi,
+[data-chapter="II"] .wifi,
+[data-chapter="III"] .power {
+  stroke-width: 4;
+}
+.lid {
+  /* Project the lid onto the keyboard plane, keeping the hinge endpoints fixed. */
+  transform-origin: 312px 274px;
+  transition: transform 0.65s ease-in-out;
+}
+.display {
+  transition: opacity 0.25s;
+}
+[data-chapter="III"] .lid {
+  transform: matrix(0.642, 0.403, 1.26, -0.42, 0, 0);
+}
+[data-chapter="III"] .display {
+  opacity: 0;
+}
+[data-chapter="I"] .display {
+  animation: boot 0.65s ease-out;
+}
+@keyframes boot {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 1;
+  }
+}
+</style>
