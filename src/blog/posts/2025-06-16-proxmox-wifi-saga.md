@@ -13,10 +13,7 @@ tags:
   - wpa_supplicant
   - network-interfaces
   - dhcp
-excerpt: |
-  Picture this: You've just installed Proxmox VE on an old laptop, ready to dive into virtualization glory.
-  You boot up, eager to start pulling container images and VM ISOs.
-  Then reality hits—your "server" has no Ethernet port, and Proxmox looks at Wi-Fi like it's some alien technology from the future.
+excerpt: Get a Proxmox host online with USB tethering and Wi-Fi when the laptop has no Ethernet port.
 featured: false
 draft: false
 ---

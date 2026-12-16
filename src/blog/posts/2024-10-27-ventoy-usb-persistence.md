@@ -10,10 +10,7 @@ tags:
   - persistence
   - tutorial
   - multi-boot
-excerpt: |
-  That 15-year-old laptop gathering dust in your closet?
-  The one that wheezes trying to boot Windows 10?
-  Don't trash it just yet.
+excerpt: Boot several Linux distributions from one Ventoy drive and keep your files between sessions.
 featured: true
 draft: false
 ---

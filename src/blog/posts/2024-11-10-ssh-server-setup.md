@@ -14,10 +14,7 @@ tags:
   - ssh-hardening
   - tutorial
   - beginner-friendly
-excerpt: |
-  Like many of you in the homelab community, I have a soft spot for old hardware.
-  That laptop collecting dust might seem obsolete for daily use,
-  but it's actually perfect for a home lab — especially when repurposed as an SSH-accessible Linux server.
+excerpt: Turn a spare laptop into an SSH server you can reach from the rest of your home network.
 featured: true
 draft: false
 ---
