@@ -48,6 +48,25 @@ small {
   font-size: 0.875rem;
   color: var(--arcanaeum-muted);
 }
+@keyframes trace {
+  from {
+    stroke-dasharray: 0 160;
+    transform: rotate(-12deg);
+    opacity: 0.6;
+  }
+  to {
+    stroke-dasharray: 160 160;
+    transform: rotate(0);
+    opacity: 1;
+  }
+}
+.project:is(:hover, :focus-visible) :deep(path) {
+  animation: trace 0.75s ease-out;
+  transform-origin: center;
+}
+.project:is(:hover, :focus-visible) svg {
+  filter: drop-shadow(0 0 6px #ecc68480);
+}
 .project:hover,
 .project:focus-visible {
   background: none;

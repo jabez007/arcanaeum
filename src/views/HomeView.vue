@@ -1,10 +1,22 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, computed, watch } from "vue";
+import { useRoute } from "vue-router";
+import InstrumentPlate from "@/components/InstrumentPlate.vue";
+import SubjectGlyph from "@/components/SubjectGlyph.vue";
 import AppCard from "@/components/AppCard.vue";
 import LaptopPlate from "@/components/LaptopPlate.vue";
 import PromptInjectionCanary from "@/components/PromptInjectionCanary.vue";
-import { laptop } from "@/blog/investigations";
+import { investigations } from "@/blog/investigations";
+const route = useRoute();
+const item = computed(
+  () => investigations.find((entry) => entry.id === route.query.plate) ?? investigations[0],
+);
 const active = ref("");
+const activated = ref(false);
+watch(item, () => {
+  active.value = "";
+  activated.value = false;
+});
 </script>
 <template>
   <PromptInjectionCanary />
@@ -12,10 +24,10 @@ const active = ref("");
     <section class="feature">
       <div>
         <p class="byline">From the homelab of jabez007</p>
-        <h1>{{ laptop.title }}</h1>
-        <p class="intro">{{ laptop.introduction }}</p>
+        <h1 aria-live="polite">{{ item.title }}</h1>
+        <p class="intro">{{ item.introduction }}</p>
         <ol>
-          <li v-for="chapter in laptop.chapters" :key="chapter.slug">
+          <li v-for="chapter in item.chapters" :key="chapter.slug">
             <RouterLink
               :to="'/blog/' + chapter.slug"
               @focus="active = chapter.number"
@@ -28,8 +40,27 @@ const active = ref("");
             </RouterLink>
           </li>
         </ol>
+        <nav class="plates" aria-label="Illustrated investigations">
+          <RouterLink
+            v-for="entry in investigations"
+            :key="entry.id"
+            :to="{ path: '/', query: { plate: entry.id } }"
+            replace
+            :aria-current="entry === item ? 'page' : 'false'"
+            :class="{ chosen: entry === item }"
+          >
+            <SubjectGlyph :item="entry" />{{ entry.subject }}
+          </RouterLink>
+        </nav>
       </div>
-      <LaptopPlate :active="active" interactive />
+      <LaptopPlate v-if="item.id === 'proxmox'" :active="active" interactive />
+      <div class="instrument" v-else-if="item.experiment">
+        <button type="button" :aria-pressed="activated" @click="activated = !activated">
+          <InstrumentPlate :item="item" :active="activated" />
+          <span>{{ activated ? item.experiment.reset : item.experiment.action }}</span>
+        </button>
+        <p role="status">{{ activated ? item.experiment.result : "" }}</p>
+      </div>
     </section>
     <nav id="tools" aria-label="Tools and projects" tabindex="-1">
       <AppCard
@@ -65,11 +96,73 @@ const active = ref("");
   align-items: center;
   padding: clamp(2rem, 5vh, 4rem) 0;
 }
-.feature svg {
+.feature > svg,
+.instrument svg {
   width: 100%;
   display: block;
 }
+.plates {
+  display: flex;
+  gap: clamp(0.2rem, 1vw, 1rem);
+  margin-top: 1.7rem;
+  max-width: 430px;
+  justify-content: space-between;
+}
+.plates a {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.15rem;
+  color: var(--arcanaeum-muted);
+  font-size: clamp(0.72rem, 1.2vw, 0.87rem);
+  border-bottom: 2px solid transparent;
+}
+.plates a:hover,
+.plates a:focus-visible,
+.plates a.chosen {
+  color: var(--arcanaeum-brass);
+  background: none;
+  border-color: currentColor;
+}
+.instrument {
+  text-align: center;
+}
+.instrument button {
+  width: 100%;
+  font: inherit;
+  border: none;
+  color: var(--arcanaeum-mint);
+  cursor: pointer;
+  background: none;
+}
+.instrument button span {
+  display: inline-block;
+  border-bottom: 1px dotted;
+  padding: 0.3rem 0;
+}
+.instrument button:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.instrument button:focus-visible span {
+  outline: 2px solid var(--arcanaeum-mint);
+  outline-offset: 5px;
+}
+.instrument button:hover span {
+  color: var(--arcanaeum-brass);
+}
+.instrument svg {
+  max-height: clamp(320px, 49vh, 520px);
+}
+.instrument p {
+  color: var(--arcanaeum-muted);
+  min-height: 3em;
+  max-width: 460px;
+  margin: 0.75rem auto 0;
+  font-size: 0.94rem;
+}
 h1 {
+  max-width: 7.5em;
   font: 600 clamp(46px, 4.65vw, 70px) / 1.06 var(--arcanaeum-font-body);
   letter-spacing: -0.053em;
   margin: 21px 0 23px;
@@ -140,9 +233,16 @@ li span {
     font-size: 16px;
     margin-bottom: 12px;
   }
-  .feature svg {
+  .feature > svg,
+  .instrument {
     margin: 12px auto 0;
     width: min(390px, 90%);
+  }
+  .plates {
+    margin-top: 0.8rem;
+  }
+  .instrument svg {
+    max-height: 265px;
   }
   #tools {
     flex-direction: column;

@@ -2,7 +2,8 @@
 import { computed, ref } from "vue";
 import { useRoute, useRouter, type LocationQueryRaw } from "vue-router";
 import { formatMonth, formatDate } from "@/blog/utils/date";
-import { laptop } from "@/blog/investigations";
+import SubjectGlyph from "../SubjectGlyph.vue";
+import { laptop, investigationFor } from "@/blog/investigations";
 import { useBlog } from "@/blog/composables/use-blog";
 import { useBookmarks } from "@/blog/composables/use-bookmarks";
 import NoteConstellation from "./NoteConstellation.vue";
@@ -216,6 +217,7 @@ function changePage(next: number) {
         </h2>
         <article>
           <h2>
+            <SubjectGlyph :item="investigationFor(post.slug)" />
             <RouterLink :to="{ path: '/blog/' + post.slug, query: route.query }">{{
               post.frontmatter.title
             }}</RouterLink>
@@ -418,7 +420,14 @@ article {
   align-items: baseline;
   gap: 0.45rem 1rem;
 }
+article h2 svg {
+  flex-shrink: 0;
+  color: var(--arcanaeum-brass);
+}
 article h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
   font-size: 1.35rem;
   line-height: 1.35;
   color: var(--arcanaeum-text);

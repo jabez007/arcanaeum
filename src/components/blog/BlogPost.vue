@@ -4,7 +4,8 @@ import { formatDate } from "@/blog/utils/date";
 import { getAllPosts, getPostBySlug } from "@/blog/utils/blog-loader";
 import { getRelatedPosts } from "@/blog/utils/blog-searcher";
 import { useBookmarks } from "@/blog/composables/use-bookmarks";
-import { laptop } from "@/blog/investigations";
+import SubjectGlyph from "../SubjectGlyph.vue";
+import { investigationFor } from "@/blog/investigations";
 import type { BlogPost } from "@/blog/types";
 
 const { bookmarks, toggleBookmark, temporary } = useBookmarks();
@@ -16,9 +17,7 @@ const progress = ref(0);
 const posts = getAllPosts();
 const index = computed(() => posts.findIndex((p) => p.slug === props.slug));
 const related = computed(() => (post.value ? getRelatedPosts(post.value) : []));
-const series = computed(() =>
-  laptop.chapters.some((ch) => ch.slug === props.slug) ? laptop : undefined,
-);
+const investigation = computed(() => investigationFor(props.slug));
 
 function measure() {
   if (!content.value) return;
@@ -110,14 +109,24 @@ async function copyExample(event: MouseEvent) {
           Bookmarks last until you reload this tab. Browser storage is unavailable.
         </p>
       </header>
-      <nav v-if="series" class="series" aria-label="Series">
-        <h2>{{ series.title }}</h2>
-        <RouterLink
-          v-for="chapter in series.chapters"
-          :key="chapter.slug"
-          :to="{ path: '/blog/' + chapter.slug, query: $route.query }"
-          >{{ chapter.number }}. {{ chapter.label }}</RouterLink
-        >
+      <nav
+        v-if="investigation"
+        class="series"
+        :aria-label="investigation.chapters.length > 1 ? 'Series' : 'Investigation'"
+      >
+        <h2>
+          <RouterLink class="illustration" :to="{ path: '/', query: { plate: investigation.id } }"
+            ><SubjectGlyph :item="investigation" />{{ investigation.title }} ↗</RouterLink
+          >
+        </h2>
+        <template v-if="investigation.chapters.length > 1">
+          <RouterLink
+            v-for="chapter in investigation.chapters"
+            :key="chapter.slug"
+            :to="{ path: '/blog/' + chapter.slug, query: $route.query }"
+            >{{ chapter.number }}. {{ chapter.label }}</RouterLink
+          >
+        </template>
       </nav>
       <details v-if="post.sections.length">
         <summary>On this page</summary>
@@ -172,6 +181,15 @@ async function copyExample(event: MouseEvent) {
 @import "@/assets/blog/theme.css";
 </style>
 <style scoped>
+nav h2 a.illustration {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--arcanaeum-brass);
+}
+.illustration svg {
+  flex-shrink: 0;
+}
 .reader {
   width: min(88%, 790px);
   margin: 2.5rem auto 6rem;
