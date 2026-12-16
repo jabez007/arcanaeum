@@ -24,6 +24,9 @@ const destinations = [
 ];
 const matches = computed(() => {
   const term = query.value.toLowerCase().trim();
+  if (term === "lodestar") {
+    return [{ title: "✧ Follow the missing star", to: "/?plate=wifi&sky=midnight" }];
+  }
   return destinations.filter(
     (item) =>
       item.title.toLowerCase().includes(term) ||

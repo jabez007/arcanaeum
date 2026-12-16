@@ -1,3 +1,5 @@
+import { getFeaturedPosts } from "./utils/blog-loader";
+
 export interface Investigation {
   id: string;
   subject: string;
@@ -96,3 +98,9 @@ export const investigations: Investigation[] = [
 export function investigationFor(slug: string) {
   return investigations.find((item) => item.chapters.some((chapter) => chapter.slug === slug));
 }
+
+// The generated index is newest first. Unillustrated notes still belong in Recent.
+export const featuredInvestigation =
+  getFeaturedPosts()
+    .map((post) => investigationFor(post.slug))
+    .find((item) => item !== undefined) ?? investigations[0];

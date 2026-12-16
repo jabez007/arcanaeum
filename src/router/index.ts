@@ -8,7 +8,7 @@ const router = createRouter({
   scrollBehavior(to, from, saved) {
     if (saved) return saved;
     if (to.hash === "#tools") return { el: "#tools" };
-    if (to.path !== from.path) return { top: 0 };
+    if (to.path !== from.path || to.name === "home") return { top: 0 };
   },
   routes: [
     {

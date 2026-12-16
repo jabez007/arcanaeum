@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { useRoute } from "vue-router";
+import { useReadingHistory } from "@/blog/composables/use-reading-history";
 import { formatDate } from "@/blog/utils/date";
 import { getAllPosts, getPostBySlug } from "@/blog/utils/blog-loader";
 import { getRelatedPosts } from "@/blog/utils/blog-searcher";
@@ -9,6 +11,8 @@ import { investigationFor } from "@/blog/investigations";
 import type { BlogPost } from "@/blog/types";
 
 const { bookmarks, toggleBookmark, temporary } = useBookmarks();
+const route = useRoute();
+const { position, remember } = useReadingHistory();
 const props = defineProps<{ slug: string }>();
 const post = ref<BlogPost>();
 const loading = ref(true);
@@ -19,6 +23,25 @@ const index = computed(() => posts.findIndex((p) => p.slug === props.slug));
 const related = computed(() => (post.value ? getRelatedPosts(post.value) : []));
 const investigation = computed(() => investigationFor(props.slug));
 
+// Store a fraction of the article body so opening the contents or resizing the window
+// doesn't include the changing header height in the saved position.
+let pending: { slug: string; fraction: number } | undefined;
+let timer: number | undefined;
+function flush() {
+  window.clearTimeout(timer);
+  if (pending) remember(pending.slug, pending.fraction);
+  pending = undefined;
+}
+function record() {
+  measure();
+  if (!content.value || !post.value || loading.value) return;
+  const { top, height, bottom } = content.value.getBoundingClientRect();
+  if (top >= 0 || height <= window.innerHeight) return;
+  const fraction = bottom <= window.innerHeight + 1 ? 1 : -top / (height - window.innerHeight);
+  pending = { slug: post.value.slug, fraction };
+  window.clearTimeout(timer);
+  timer = window.setTimeout(flush, 250);
+}
 function measure() {
   if (!content.value) return;
   const end = content.value.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
@@ -31,22 +54,34 @@ watch(
     onCleanup(() => {
       current = false;
     });
+    flush();
     loading.value = true;
     const result = await getPostBySlug(slug);
     if (!current) return;
     post.value = result;
     loading.value = false;
     await nextTick();
+    const saved = route.hash === "#resume" && position(slug);
+    if (saved) {
+      await document.fonts.ready;
+      await new Promise(requestAnimationFrame);
+      if (!current || !content.value) return;
+      const { top, height } = content.value.getBoundingClientRect();
+      window.scrollTo(0, window.scrollY + top + saved * Math.max(0, height - window.innerHeight));
+    }
     measure();
   },
   { immediate: true },
 );
 onMounted(() => {
-  window.addEventListener("scroll", measure, { passive: true });
+  window.addEventListener("pagehide", flush);
+  window.addEventListener("scroll", record, { passive: true });
   window.addEventListener("resize", measure);
 });
 onUnmounted(() => {
-  window.removeEventListener("scroll", measure);
+  window.removeEventListener("pagehide", flush);
+  window.removeEventListener("scroll", record);
+  flush();
   window.removeEventListener("resize", measure);
 });
 

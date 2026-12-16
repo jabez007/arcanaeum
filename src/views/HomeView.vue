@@ -6,10 +6,11 @@ import SubjectGlyph from "@/components/SubjectGlyph.vue";
 import AppCard from "@/components/AppCard.vue";
 import LaptopPlate from "@/components/LaptopPlate.vue";
 import PromptInjectionCanary from "@/components/PromptInjectionCanary.vue";
-import { investigations } from "@/blog/investigations";
+import ArchiveShelf from "@/components/ArchiveShelf.vue";
+import { investigations, featuredInvestigation } from "@/blog/investigations";
 const route = useRoute();
 const item = computed(
-  () => investigations.find((entry) => entry.id === route.query.plate) ?? investigations[0],
+  () => investigations.find((entry) => entry.id === route.query.plate) ?? featuredInvestigation,
 );
 const active = ref("");
 const activated = ref(false);
@@ -20,10 +21,16 @@ watch(item, () => {
 </script>
 <template>
   <PromptInjectionCanary />
-  <div class="home">
+  <div class="home" :class="{ aurora: route.query.sky === 'midnight' }">
     <section class="feature">
       <div>
-        <p class="byline">From the homelab of jabez007</p>
+        <p class="byline">
+          {{
+            route.query.sky === "midnight"
+              ? "Midnight at the Spire"
+              : "From the homelab of jabez007"
+          }}
+        </p>
         <h1 aria-live="polite">{{ item.title }}</h1>
         <p class="intro">{{ item.introduction }}</p>
         <ol>
@@ -82,6 +89,7 @@ watch(item, () => {
         to="https://theforgottenpepper.com"
       />
     </nav>
+    <ArchiveShelf />
   </div>
   <PromptInjectionCanary />
 </template>
@@ -89,6 +97,28 @@ watch(item, () => {
 .home {
   width: min(88%, 1190px);
   margin: auto;
+}
+.aurora .feature {
+  position: relative;
+  isolation: isolate;
+}
+.aurora .feature::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 65% 40%, #31e2bb30, transparent 50%),
+    radial-gradient(ellipse at 45% 73%, #8c46de44, transparent 60%);
+  filter: blur(20px);
+  animation: aurora 3s ease-out;
+}
+@keyframes aurora {
+  from {
+    opacity: 0;
+    transform: translateY(5%);
+  }
 }
 .feature {
   display: grid;

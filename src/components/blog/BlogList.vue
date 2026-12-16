@@ -3,7 +3,8 @@ import { computed, ref } from "vue";
 import { useRoute, useRouter, type LocationQueryRaw } from "vue-router";
 import { formatMonth, formatDate } from "@/blog/utils/date";
 import SubjectGlyph from "../SubjectGlyph.vue";
-import { laptop, investigationFor } from "@/blog/investigations";
+import InstrumentPlate from "../InstrumentPlate.vue";
+import { featuredInvestigation as feature, investigationFor } from "@/blog/investigations";
 import { useBlog } from "@/blog/composables/use-blog";
 import { useBookmarks } from "@/blog/composables/use-bookmarks";
 import NoteConstellation from "./NoteConstellation.vue";
@@ -99,12 +100,16 @@ function changePage(next: number) {
     <h1>Commits &amp; Conjurations</h1>
     <p class="subtitle">Field notes from my homelab. <a href="/rss.xml">RSS ↗</a></p>
     <section class="series" v-if="!chart && !hasFilters && page === 1">
-      <LaptopPlate />
+      <LaptopPlate v-if="feature.id === 'proxmox'" />
+      <InstrumentPlate v-else :item="feature" />
       <div>
-        <h2>{{ laptop.title }}</h2>
-        <p>{{ laptop.introduction }}</p>
-        <RouterLink :to="'/blog/' + laptop.chapters[0].slug"
-          >Start the three-part series →</RouterLink
+        <h2>{{ feature.title }}</h2>
+        <p>{{ feature.introduction }}</p>
+        <RouterLink :to="{ path: '/blog/' + feature.chapters[0].slug, query: route.query }"
+          >{{
+            feature.chapters.length > 1 ? "Start the series" : "Read the field note"
+          }}
+          →</RouterLink
         >
       </div>
     </section>
