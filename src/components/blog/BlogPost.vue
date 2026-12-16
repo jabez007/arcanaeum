@@ -144,10 +144,14 @@ async function copyExample(event: MouseEvent) {
         >
       </nav>
       <nav class="adjacent" aria-label="Chronological">
-        <RouterLink v-if="posts[index + 1]" :to="'/blog/' + posts[index + 1].slug"
+        <RouterLink
+          v-if="posts[index + 1]"
+          :to="{ path: '/blog/' + posts[index + 1].slug, query: $route.query }"
           >← {{ posts[index + 1].frontmatter.title }}</RouterLink
         >
-        <RouterLink v-if="posts[index - 1]" :to="'/blog/' + posts[index - 1].slug"
+        <RouterLink
+          v-if="posts[index - 1]"
+          :to="{ path: '/blog/' + posts[index - 1].slug, query: $route.query }"
           >{{ posts[index - 1].frontmatter.title }} →</RouterLink
         >
       </nav>

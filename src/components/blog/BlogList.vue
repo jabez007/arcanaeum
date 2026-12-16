@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useRoute, useRouter, type LocationQueryRaw } from "vue-router";
 import { formatMonth, formatDate } from "@/blog/utils/date";
 import { laptop } from "@/blog/investigations";
@@ -17,6 +17,14 @@ const { bookmarks, temporary } = useBookmarks();
 const savedOnly = computed(() => route.query.saved === "1");
 const chart = computed(() => route.query.view === "stars");
 const param = (name: string) => String(route.query[name] ?? "");
+const grid = computed(() => route.query.view === "grid");
+const order = computed(() => param("sort") || (param("q") ? "relevance" : "date-desc"));
+const filtersOpen = ref(false);
+const filterButton = ref<HTMLButtonElement>();
+function closeFilters() {
+  filtersOpen.value = false;
+  filterButton.value?.focus();
+}
 function update(changes: LocationQueryRaw) {
   router.replace({ query: { ...route.query, star: undefined, page: undefined, ...changes } });
 }
@@ -29,11 +37,35 @@ const matching = computed(() =>
     featured: param("featured") === "1" || undefined,
   }),
 );
-const filtered = computed(() =>
+const results = computed(() =>
   savedOnly.value
     ? matching.value.filter((post) => bookmarks.value.has(post.slug))
     : matching.value,
 );
+const filtered = computed(() => {
+  const notes = [...results.value];
+  switch (order.value) {
+    case "title-asc":
+      return notes.sort((a, b) => a.frontmatter.title.localeCompare(b.frontmatter.title));
+    case "title-desc":
+      return notes.sort((a, b) => b.frontmatter.title.localeCompare(a.frontmatter.title));
+    case "date-asc":
+      return notes.sort((a, b) => a.frontmatter.date.localeCompare(b.frontmatter.date));
+    case "date-desc":
+      return notes.sort((a, b) => b.frontmatter.date.localeCompare(a.frontmatter.date));
+    default:
+      return notes;
+  }
+});
+const relatedTags = computed(() => {
+  const counts = new Map<string, number>();
+  for (const note of filtered.value) {
+    for (const tag of note.frontmatter.tags ?? []) {
+      if (!tags.value.includes(tag)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+  }
+  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 8);
+});
 const hasFilters = computed(() =>
   Boolean(
     savedOnly.value || param("q") || tags.value.length || param("author") || param("featured"),
@@ -84,51 +116,76 @@ function changePage(next: number) {
         :value="param('q')"
         @input="update({ q: ($event.target as HTMLInputElement).value || undefined })"
       />
-      <details>
-        <summary>Filters</summary>
-        <div class="filters">
-          <TagSelect
-            :all-tags="allTags"
-            :selected-tags="tags"
-            :get-tag-count="getTagCount"
-            @update:selected-tags="
-              (values: string[]) => update({ tags: values.join(',') || undefined })
-            "
+      <button
+        ref="filterButton"
+        aria-controls="filters"
+        :aria-expanded="filtersOpen"
+        @click="filtersOpen = !filtersOpen"
+      >
+        <span aria-hidden="true">{{ filtersOpen ? "▾" : "▸" }}</span> Filters
+      </button>
+      <div v-show="filtersOpen" id="filters" class="filters" @keydown.esc.prevent="closeFilters">
+        <TagSelect
+          :all-tags="allTags"
+          :selected-tags="tags"
+          :get-tag-count="getTagCount"
+          @toggle="toggleTag"
+        />
+        <select
+          v-if="allAuthors.length > 1"
+          aria-label="Filter by author"
+          :value="param('author')"
+          @change="update({ author: ($event.target as HTMLSelectElement).value || undefined })"
+        >
+          <option value="">All authors</option>
+          <option v-for="author in allAuthors" :key="author">{{ author }}</option>
+        </select>
+        <label
+          ><input
+            type="checkbox"
+            :checked="param('featured') === '1'"
+            @change="update({ featured: param('featured') === '1' ? undefined : '1' })"
           />
-          <select
-            v-if="allAuthors.length > 1"
-            aria-label="Filter by author"
-            :value="param('author')"
-            @change="update({ author: ($event.target as HTMLSelectElement).value || undefined })"
-          >
-            <option value="">All authors</option>
-            <option v-for="author in allAuthors" :key="author">{{ author }}</option>
-          </select>
-          <label
-            ><input
-              type="checkbox"
-              :checked="param('featured') === '1'"
-              @change="update({ featured: param('featured') === '1' ? undefined : '1' })"
-            />
-            Featured only</label
-          >
-        </div>
-      </details>
+          Featured only</label
+        >
+      </div>
     </div>
     <div class="modes">
-      <button :aria-pressed="!chart" @click="update({ view: undefined })">List</button>
+      <button :aria-pressed="!chart && !grid" @click="update({ view: undefined })">List</button>
+      <button :aria-pressed="grid" @click="update({ view: 'grid' })">Grid</button>
       <button :aria-pressed="chart" @click="update({ view: 'stars' })">Constellation</button>
       <button :aria-pressed="savedOnly" @click="update({ saved: savedOnly ? undefined : '1' })">
         Bookmarks ({{ bookmarks.size }})
       </button>
     </div>
     <p v-if="temporary && savedOnly">Bookmarks are available in this tab until you reload.</p>
+    <div v-if="tags.length" class="active-tags" aria-label="Selected tags">
+      <button
+        v-for="tag in tags"
+        :key="tag"
+        :aria-label="'Remove tag ' + tag"
+        @click="toggleTag(tag)"
+      >
+        #{{ tag }} ×
+      </button>
+    </div>
     <div class="results" id="results" tabindex="-1">
       <span role="status"
         >{{ filtered.length }} {{ filtered.length === 1 ? "note" : "notes"
-        }}{{ tags.length ? " tagged " + tags.join(", ") : ""
         }}{{ param("featured") === "1" ? " · Featured" : "" }}</span
       >
+      <select
+        id="sort-select"
+        aria-label="Sort field notes"
+        :value="order === 'relevance' ? '' : order"
+        @change="update({ sort: ($event.target as HTMLSelectElement).value || undefined })"
+      >
+        <option v-if="param('q')" value="">Best match</option>
+        <option value="date-desc">Newest first</option>
+        <option value="date-asc">Oldest first</option>
+        <option value="title-asc">Title A to Z</option>
+        <option value="title-desc">Title Z to A</option>
+      </select>
       <button
         v-if="hasFilters"
         @click="router.replace({ path: '/blog', query: { view: route.query.view } })"
@@ -143,11 +200,12 @@ function changePage(next: number) {
       No matching field notes. Try fewer tags or a different search.
     </p>
     <NoteConstellation v-if="chart && entries.length" :posts="entries" />
-    <template v-else>
+    <div v-else :class="{ grid }">
       <template v-for="(post, index) in entries" :key="post.slug">
         <h2
           v-if="
-            !param('q') &&
+            !grid &&
+            order.startsWith('date') &&
             (!index ||
               formatMonth(entries[index - 1].frontmatter.date) !==
                 formatMonth(post.frontmatter.date))
@@ -179,12 +237,23 @@ function changePage(next: number) {
           </div>
         </article>
       </template>
-    </template>
+    </div>
     <nav v-if="pages > 1" aria-label="Archive pages">
       <button :disabled="page === 1" @click="changePage(page - 1)">Previous</button>
       Page {{ page }} of {{ pages }}
       <button :disabled="page === pages" @click="changePage(page + 1)">Next</button>
     </nav>
+    <aside v-if="tags.length && relatedTags.length">
+      <h2 class="month">Related tags</h2>
+      <div class="topics">
+        <RouterLink
+          v-for="[tag, count] in relatedTags"
+          :key="tag"
+          :to="{ name: 'BlogTag', params: { tag } }"
+          >#{{ tag }} ({{ count }})</RouterLink
+        >
+      </div>
+    </aside>
   </div>
 </template>
 <style>
@@ -224,8 +293,7 @@ h1 {
   margin: 0.45rem 0;
 }
 a,
-button,
-summary {
+button {
   color: var(--arcanaeum-mint);
   background: none;
   padding: 0;
@@ -235,7 +303,6 @@ summary {
 }
 a:hover,
 button:hover,
-summary:hover,
 button[aria-pressed="true"] {
   color: white;
   text-decoration: underline;
@@ -254,16 +321,13 @@ nav,
   margin: 2rem 0 1rem;
   align-items: baseline;
 }
-details {
-  display: contents;
-}
-summary {
-  order: 1;
-  padding: 0.5rem;
-}
 .filters {
   flex-basis: 100%;
-  order: 2;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 1rem;
+  background: #13152f;
+  border-radius: 0.5rem;
   display: grid;
   gap: 1rem;
 }
@@ -280,6 +344,42 @@ select {
 }
 .search-input::placeholder {
   color: var(--arcanaeum-muted);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  gap: 1.4rem;
+}
+.grid article {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--archive-rule);
+  border-bottom: 0;
+}
+.grid .topics {
+  margin-top: auto;
+}
+.active-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+.active-tags button {
+  border: 1px solid var(--archive-rule);
+  padding: 0.35rem 0.75rem;
+  border-radius: 1.5rem;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.results select {
+  flex: none;
+  font-size: 0.9rem;
+  padding: 0.45rem 0.6rem;
+}
+
+.filters input {
+  accent-color: var(--arcanaeum-mint);
 }
 .results {
   font-size: 0.9rem;

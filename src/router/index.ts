@@ -50,7 +50,7 @@ router.afterEach((to, _, failure) => {
       getAllPosts().find((post) => post.slug === to.params.slug)?.frontmatter.title ??
       "Note unavailable";
   }
-  if (to.name === "BlogTag") title = "#" + to.params.tag;
+  if (to.name === "BlogList" && to.query.tags) title = "#" + to.query.tags + " | Field notes";
   document.title = title ? title + " | Archons' Arcanaeum" : "Archons' Arcanaeum";
 });
 

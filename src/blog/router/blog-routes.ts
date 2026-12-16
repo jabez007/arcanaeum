@@ -22,11 +22,10 @@ export const blogRoutes: RouteRecordRaw[] = [
   {
     path: "/blog/tag/:tag",
     name: "BlogTag",
-    component: () => import("@/components/blog/BlogTag.vue"),
-    props: true,
-    meta: {
-      title: "Posts by Tag",
-    },
+    redirect: (to) => ({
+      name: "BlogList",
+      query: { ...to.query, tags: to.params.tag },
+    }),
   },
   {
     path: "/blog/author/:author",
