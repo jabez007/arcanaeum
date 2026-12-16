@@ -1,6 +1,12 @@
 <template>
   <header class="masthead">
-    <RouterLink class="brand" to="/">Archons' Arcanaeum</RouterLink>
+    <RouterLink class="brand" to="/"
+      ><svg aria-hidden="true" viewBox="0 0 40 45" fill="none" stroke="#ecc684" stroke-width="1.3">
+        <circle cx="20" cy="22" r="17" />
+        <path d="M20 1L34 36H6Z M3 15L20 41L37 15Z" />
+        <path fill="#ecc684" d="M20 12Q20 22 11 22Q20 22 20 31Q20 22 29 22Q20 22 20 12" /></svg
+      >Archons' Arcanaeum</RouterLink
+    >
     <nav aria-label="Main">
       <RouterLink to="/blog">Field notes</RouterLink>
       <RouterLink to="/#tools">Tools</RouterLink>
@@ -22,7 +28,13 @@
   justify-content: space-between;
   gap: 0.75rem;
 }
+.brand svg {
+  width: clamp(28px, 5vw, 40px);
+}
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
   font: clamp(1.2rem, 3vw, 1.7rem) var(--arcanaeum-font-display);
   color: var(--arcanaeum-text);
 }

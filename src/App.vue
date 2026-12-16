@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import ParticlesDiv from "@/components/ParticlesDiv.vue";
 import PromptInjectionCanary from "@/components/PromptInjectionCanary.vue";
 import { RouterView } from "vue-router";
 
@@ -8,7 +7,6 @@ import SiteHeader from "./components/SiteHeader.vue";
 
 <template>
   <PromptInjectionCanary />
-  <ParticlesDiv />
   <SiteHeader v-if="!$route.meta.embedded" />
   <main class="arcanaeum">
     <RouterView />
@@ -18,12 +16,12 @@ import SiteHeader from "./components/SiteHeader.vue";
 
 <style scoped>
 .arcanaeum {
-  min-height: 100vh;
+  flex: 1;
   width: 100%;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  justify-content: center;
+  justify-content: flex-start;
 }
 </style>
