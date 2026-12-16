@@ -6,7 +6,7 @@ export const blogRoutes: RouteRecordRaw[] = [
     name: "BlogList",
     component: () => import("@/components/blog/BlogList.vue"),
     meta: {
-      title: "Blog",
+      title: "Commits & Conjurations",
     },
   },
   /*

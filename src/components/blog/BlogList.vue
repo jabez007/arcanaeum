@@ -1,25 +1,5 @@
 <template>
   <div class="blog-container">
-    <nav class="blog-nav">
-      <router-link to="/" class="back-link">
-        <svg
-          viewBox="0 0 24 24"
-          width="18"
-          height="18"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="nav-arrow"
-        >
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-        Return to Sanctum
-      </router-link>
-    </nav>
-
     <header class="blog-header">
       <h1>{{ blogTitle }}</h1>
       <p>Crafting code, weaving algorithms, and brewing solutions in the realm of technology</p>
@@ -100,17 +80,7 @@
         class="posts-grid"
         v-if="!postsLoading && !error && filteredPosts.length > 0"
       >
-        <article
-          v-for="post in paginatedPosts"
-          :key="post.slug"
-          class="blog-card post-card"
-          tabindex="0"
-          role="button"
-          :aria-label="`Read post: ${post.frontmatter.title}`"
-          @click="navigateToPost(post.slug)"
-          @keydown.enter="navigateToPost(post.slug)"
-          @keydown.space.prevent="navigateToPost(post.slug)"
-        >
+        <article v-for="post in paginatedPosts" :key="post.slug" class="blog-card post-card">
           <div class="post-meta">
             <time>{{ formatDate(post.frontmatter.date) }}</time>
             <span v-if="post.frontmatter.featured" class="blog-badge blog-badge-featured">
@@ -119,25 +89,25 @@
             <span class="blog-badge blog-badge-reading-time">{{ post.readingTime }} min read</span>
           </div>
 
-          <h2>{{ post.frontmatter.title }}</h2>
+          <h2>
+            <RouterLink :to="{ path: '/blog/' + post.slug, query: route.query }">{{
+              post.frontmatter.title
+            }}</RouterLink>
+          </h2>
 
           <p class="excerpt">{{ post.frontmatter.excerpt }}</p>
 
           <div class="post-footer">
             <div class="post-tags">
-              <span
+              <button
                 v-for="tag in post.frontmatter.tags?.slice(0, 3)"
                 :key="tag"
                 class="blog-tag tag"
-                tabindex="0"
-                role="button"
                 :aria-label="`Filter by tag: ${tag}`"
                 @click.stop="selectTag(tag)"
-                @keydown.enter.stop="selectTag(tag)"
-                @keydown.space.stop.prevent="selectTag(tag)"
               >
                 {{ tag }}
-              </span>
+              </button>
               <span
                 v-if="post.frontmatter.tags && post.frontmatter.tags.length > 3"
                 class="tag-more"
@@ -147,20 +117,18 @@
             </div>
 
             <div class="post-author" v-if="post.frontmatter.author">
-              <span
-                tabindex="0"
-                role="button"
+              <button
                 :aria-label="`Filter by author: ${post.frontmatter.author}`"
                 @click.stop="selectAuthor(post.frontmatter.author!)"
-                @keydown.enter.stop="selectAuthor(post.frontmatter.author!)"
-                @keydown.space.stop.prevent="selectAuthor(post.frontmatter.author!)"
               >
                 by {{ post.frontmatter.author }}
-              </span>
+              </button>
             </div>
           </div>
 
-          <div class="read-more">Read more →</div>
+          <RouterLink :to="{ path: '/blog/' + post.slug, query: route.query }" class="read-more"
+            >Read more →</RouterLink
+          >
         </article>
       </TransitionGroup>
 
@@ -192,8 +160,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from "vue";
-import { useRouter } from "vue-router";
+import { formatDate } from "@/blog/utils/date";
+import { ref, computed, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useBlog } from "@/blog/composables/use-blog";
 import TagSelect from "./TagSelect.vue";
 import type { BlogPostMetadata, BlogFilters } from "@/blog/types";
@@ -201,14 +170,16 @@ import type { BlogPostMetadata, BlogFilters } from "@/blog/types";
 const blogTitle = "Commits & Conjurations";
 
 const router = useRouter();
+const route = useRoute();
 const { posts, postsLoading, error, allTags, allAuthors, loadPosts, filterPostsByFilters } =
   useBlog();
 
-const searchQuery = ref("");
-const selectedTags = ref<string[]>([]);
-const selectedAuthor = ref("");
-const showFeaturedOnly = ref(false);
-const currentPage = ref(1);
+const param = (name: string) => String(route.query[name] ?? "");
+const searchQuery = ref(param("q"));
+const selectedTags = ref(param("tags").split(",").filter(Boolean));
+const selectedAuthor = ref(param("author"));
+const showFeaturedOnly = ref(param("featured") === "1");
+const currentPage = ref(Number(param("page")) || 1);
 const postsPerPage = 9;
 
 const filters = computed(
@@ -236,14 +207,6 @@ const paginatedPosts = computed((): BlogPostMetadata[] => {
 
 const getTagCount = (tag: string): number => {
   return posts.value.filter((post) => post.frontmatter.tags?.includes(tag)).length;
-};
-
-const formatDate = (dateString: string): string => {
-  return new Date(dateString).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
 };
 
 const handleSearch = (): void => {
@@ -277,20 +240,25 @@ const clearAllFilters = (): void => {
   currentPage.value = 1;
 };
 
-const navigateToPost = (slug: string): void => {
-  router.push(`/blog/${slug}`);
-};
-
 // Reset page when filters change
 watch(filters, () => {
   currentPage.value = 1;
 });
 
-onMounted(() => {
-  document.title = `${blogTitle} - Blog`;
-
-  loadPosts();
+watch([filters, currentPage], () => {
+  router.replace({
+    query: {
+      q: searchQuery.value || undefined,
+      tags: selectedTags.value.join(",") || undefined,
+      author: selectedAuthor.value || undefined,
+      featured: showFeaturedOnly.value ? "1" : undefined,
+      page: currentPage.value > 1 ? currentPage.value : undefined,
+    },
+  });
 });
+
+loadPosts();
+currentPage.value = Math.max(1, Math.min(totalPages.value, Math.floor(currentPage.value)));
 </script>
 
 <style>
@@ -434,9 +402,14 @@ onMounted(() => {
   margin-bottom: var(--blog-spacing-2xl);
 }
 
+.post-author button {
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+}
 .post-card {
   padding: var(--blog-spacing-lg);
-  cursor: pointer;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -494,12 +467,12 @@ onMounted(() => {
   color: var(--blog-text-muted);
 }
 
-.post-author span {
+.post-author button {
   cursor: pointer;
   transition: color var(--blog-transition-base);
 }
 
-.post-author span:hover {
+.post-author button:hover {
   color: var(--blog-primary);
 }
 

@@ -84,7 +84,7 @@ onUnmounted(() => {
         </a>
       </nav>
     </header>
-    <section class="projects" aria-labelledby="projects-title">
+    <section id="tools" class="projects" aria-labelledby="projects-title">
       <h2 id="projects-title">Tools, experiments &amp; field notes</h2>
       <div class="app-grid">
         <AppCard

@@ -68,7 +68,6 @@
         v-for="post in paginatedPosts"
         :key="post.slug"
         class="blog-card post-card"
-        @click="navigateToPost(post.slug)"
       >
         <div class="post-meta">
           <time>{{ formatDate(post.frontmatter.date) }}</time>
@@ -78,20 +77,20 @@
           <span class="blog-badge blog-badge-reading-time">{{ post.readingTime }} min read</span>
         </div>
 
-        <h2>{{ post.frontmatter.title }}</h2>
+        <h2><RouterLink :to="'/blog/' + post.slug">{{ post.frontmatter.title }}</RouterLink></h2>
 
         <p class="excerpt">{{ post.frontmatter.excerpt }}</p>
 
         <div class="post-footer">
           <div class="post-tags">
-            <span
+            <button
               v-for="postTag in post.frontmatter.tags?.filter((t) => t !== tag).slice(0, 3)"
               :key="postTag"
               class="blog-tag tag"
               @click.stop="selectTag(postTag)"
             >
               {{ postTag }}
-            </span>
+            </button>
             <span
               v-if="
                 post.frontmatter.tags && post.frontmatter.tags.filter((t) => t !== tag).length > 3
@@ -103,13 +102,13 @@
           </div>
 
           <div class="post-author" v-if="post.frontmatter.author">
-            <span @click.stop="selectAuthor(post.frontmatter.author!)">
+            <button @click.stop="selectAuthor(post.frontmatter.author!)">
               by {{ post.frontmatter.author }}
-            </span>
+            </button>
           </div>
         </div>
 
-        <div class="read-more">Read more →</div>
+        <RouterLink :to="'/blog/' + post.slug" class="read-more">Read more →</RouterLink>
       </article>
     </div>
 
@@ -135,7 +134,7 @@
           </svg>
           Back to Blog
         </router-link>
-        <router-link to="/blog/search" class="blog-btn blog-btn-secondary"
+        <router-link to="/blog" class="blog-btn blog-btn-secondary"
           >Search Posts</router-link
         >
       </div>
@@ -172,6 +171,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatDate } from "@/blog/utils/date";
 import { ref, computed, onMounted, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useBlog } from "@/blog/composables/use-blog";
@@ -240,18 +240,6 @@ const relatedTags = computed(() => {
     .slice(0, 8);
 });
 
-const formatDate = (dateString: string): string => {
-  return new Date(dateString).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-};
-
-const navigateToPost = (slug: string): void => {
-  router.push(`/blog/${slug}`);
-};
-
 const selectTag = (tag: string): void => {
   router.push(`/blog/tag/${tag}`);
 };
@@ -276,7 +264,6 @@ watch(
 );
 
 onMounted(() => {
-  document.title = `#${props.tag} - Blog`;
   loadPosts();
 });
 </script>

@@ -3,7 +3,7 @@
     <article class="blog-post" v-if="post" :key="post.slug">
       <header class="post-header">
         <nav class="breadcrumb">
-          <router-link to="/blog" class="back-link">
+          <router-link :to="{ path: '/blog', query: $route.query }" class="back-link">
             <svg
               viewBox="0 0 24 24"
               width="18"
@@ -18,7 +18,7 @@
               <line x1="19" y1="12" x2="5" y2="12"></line>
               <polyline points="12 19 5 12 12 5"></polyline>
             </svg>
-            Back to Blog
+            Back to field notes
           </router-link>
         </nav>
 
@@ -133,7 +133,7 @@
           <line x1="19" y1="12" x2="5" y2="12"></line>
           <polyline points="12 19 5 12 12 5"></polyline>
         </svg>
-        Back to Blog
+        Back to field notes
       </router-link>
     </div>
 
@@ -155,7 +155,7 @@
           <line x1="19" y1="12" x2="5" y2="12"></line>
           <polyline points="12 19 5 12 12 5"></polyline>
         </svg>
-        Back to Blog
+        Back to field notes
       </router-link>
     </div>
 
@@ -164,6 +164,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatDate } from "@/blog/utils/date";
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from "vue";
 import { useBlog } from "@/blog/composables/use-blog";
 import type { BlogPost, BlogPostMetadata } from "@/blog/types";
@@ -199,14 +200,6 @@ const newerPost = computed((): BlogPostMetadata | undefined => {
   return index > 0 ? allPosts.value[index - 1] : undefined;
 });
 
-const formatDate = (dateString: string): string => {
-  return new Date(dateString).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-};
-
 const showBackToTop = ref(false);
 
 const handleScroll = () => {
@@ -239,11 +232,6 @@ const loadPostData = async (): Promise<void> => {
       // Wait for the new post to be rendered before scrolling
       await nextTick();
       window.scrollTo(0, 0);
-
-      // Update page title
-      if (foundPost.frontmatter.title) {
-        document.title = `${foundPost.frontmatter.title} - Blog`;
-      }
     } else {
       post.value = undefined;
     }
