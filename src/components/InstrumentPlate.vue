@@ -3,15 +3,9 @@ import { useId } from "vue";
 import type { Investigation } from "@/blog/investigations";
 defineProps<{ item: Investigation; active?: boolean }>();
 const id = useId();
-const orbit = [
-  [-150, -44],
-  [-34, -121],
-  [132, -85],
-  [156, 68],
-  [25, 136],
-  [-106, 109],
-  [-42, 10],
-];
+const gateway = [-42, 10];
+const server = [132, -85];
+const orbit = [[-150, -44], [-34, -121], server, [156, 68], [25, 136], [-106, 109], gateway];
 const worlds = [
   [-144, -77, 35],
   [0, -151, 41],
@@ -101,29 +95,33 @@ const worlds = [
       <path d="M0 -32L22 0L0 32L-22 0Z" fill="#181938" stroke="#ecc684" />
       <use :href="'#' + id + '-star'" />
     </g>
-    <g v-else-if="item.id === 'wifi'">
+    <g v-else-if="item.id === 'wifi'" class="wifi">
       <path
-        d="M-150 -44L-34 -121M132 -85L156 68L25 136L-106 109L-150 -44L-42 10L25 136M-42 10L-34 -121"
+        d="M-150 -44L-34 -121M156 68L25 136L-106 109L-150 -44L-42 10L25 136M-42 10L-34 -121"
         stroke="#ecc684"
       />
       <path
         class="repair"
-        d="M-34 -121L132 -85L-42 10"
+        :d="`M${server}L${gateway}`"
         stroke="#72efdc"
         stroke-width="2.5"
         pathLength="1"
       />
-      <g
-        v-for="([x, y], n) in orbit"
-        :key="n"
-        :transform="'translate(' + x + ' ' + y + ')'"
-        :class="{ missing: n === 2 }"
-      >
+      <g v-for="(point, n) in orbit" :key="n" :transform="`translate(${point})`">
         <circle r="30" stroke-dasharray="2 5" />
-        <circle r="21" :fill="'url(#' + id + '-glass)'" />
-        <use :href="'#' + id + '-star'" />
+        <circle v-if="point === server" r="21" fill="#0b0d20" stroke-dasharray="5 5" />
+        <g :class="{ missing: point === server }">
+          <circle r="21" :fill="'url(#' + id + '-glass)'" />
+          <use :href="'#' + id + '-star'" />
+        </g>
       </g>
-      <g transform="translate(52 28)" stroke="#72efdc" stroke-width="3.5" stroke-linecap="round">
+      <g
+        class="signal"
+        transform="translate(52 28)"
+        stroke="#72efdc"
+        stroke-width="3.5"
+        stroke-linecap="round"
+      >
         <path d="M-46-4Q0-45 46-4M-32 10Q0-18 32 10M-16 24Q0 10 16 24" />
         <circle cy="37" r="3" />
       </g>
@@ -194,13 +192,10 @@ const worlds = [
 .hand,
 .door,
 .signal,
-.world,
-.repair,
-.missing {
+.world {
   transition:
     transform 0.7s ease-in-out,
-    opacity 0.5s,
-    stroke-dashoffset 0.8s;
+    opacity 0.5s;
 }
 .hand {
   transform: rotate(-60deg);
@@ -211,8 +206,7 @@ const worlds = [
 .active .hand {
   transform: rotate(30deg);
 }
-.signal,
-.missing {
+.signal {
   opacity: 0.24;
 }
 .active .signal,
@@ -220,12 +214,29 @@ const worlds = [
   opacity: 1;
   filter: drop-shadow(0 0 5px #72efdc);
 }
+/* The server reappears, reaches the gateway, then shows a live signal. */
+.wifi {
+  --wake: 0.25s;
+  --connect: 0.6s;
+}
+.missing {
+  opacity: 0;
+  transition: opacity var(--wake) var(--connect);
+}
+.active .missing {
+  transition-delay: 0s;
+}
 .repair {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--connect) ease-in-out;
 }
 .active .repair {
   stroke-dashoffset: 0;
+  transition-delay: var(--wake);
+}
+.active .wifi .signal {
+  transition: opacity 0.2s calc(var(--wake) + var(--connect) - 0.1s);
 }
 .door {
   transform-origin: 85px 0;

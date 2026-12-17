@@ -57,9 +57,10 @@ export const investigations: Investigation[] = [
       { number: "I", slug: "wifi-recovery-script", label: "Reconnect a server with Bash" },
     ],
     experiment: {
-      action: "Repair the constellation",
-      result: "A scheduled check spots the broken connection and asks NetworkManager to reconnect.",
-      reset: "Break the link",
+      action: "Reconnect the server",
+      result:
+        "The script finds no IP address and restarts NetworkManager. The server rejoins Wi-Fi.",
+      reset: "Disconnect the server",
     },
   },
   {
