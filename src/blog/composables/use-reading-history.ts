@@ -32,10 +32,10 @@ const unfinished = computed(() =>
 );
 
 function remember(slug: string, fraction: number) {
-  if (!(fraction > 0)) return;
+  if (!Number.isFinite(fraction) || fraction < 0) return;
   update((current) => {
     const rest = current.filter((entry) => entry.slug !== slug);
-    if (fraction >= 1) return rest.length === current.length ? current : rest;
+    if (fraction === 0 || fraction >= 1) return rest.length === current.length ? current : rest;
     return [{ slug, fraction }, ...rest].slice(0, limit);
   });
 }

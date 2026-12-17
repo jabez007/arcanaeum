@@ -27,6 +27,7 @@ const investigation = computed(() => investigationFor(props.slug));
 // doesn't include the changing header height in the saved position.
 let pending: { slug: string; fraction: number } | undefined;
 let timer: number | undefined;
+let enteredBody = false;
 function flush() {
   window.clearTimeout(timer);
   if (pending) remember(pending.slug, pending.fraction);
@@ -36,7 +37,17 @@ function record() {
   measure();
   if (!content.value || !post.value || loading.value) return;
   const { top, height, bottom } = content.value.getBoundingClientRect();
-  if (top >= 0 || height <= window.innerHeight) return;
+  if (top >= 0) {
+    // Opening at the title must leave earlier progress intact.
+    if (enteredBody) {
+      enteredBody = false;
+      pending = { slug: post.value.slug, fraction: 0 };
+      flush();
+    }
+    return;
+  }
+  if (height <= window.innerHeight) return;
+  enteredBody = true;
   const fraction = bottom <= window.innerHeight + 1 ? 1 : -top / (height - window.innerHeight);
   pending = { slug: post.value.slug, fraction };
   window.clearTimeout(timer);
@@ -55,19 +66,22 @@ watch(
       current = false;
     });
     flush();
+    enteredBody = false;
     loading.value = true;
     const result = await getPostBySlug(slug);
     if (!current) return;
     post.value = result;
     loading.value = false;
     await nextTick();
-    const saved = route.hash === "#resume" && position(slug);
-    if (saved) {
+    if (route.hash === "#resume" && position(slug)) {
       await document.fonts.ready;
       await new Promise(requestAnimationFrame);
       if (!current || !content.value) return;
-      const { top, height } = content.value.getBoundingClientRect();
-      window.scrollTo(0, window.scrollY + top + saved * Math.max(0, height - window.innerHeight));
+      const saved = route.hash === "#resume" && position(slug);
+      if (saved) {
+        const { top, height } = content.value.getBoundingClientRect();
+        window.scrollTo(0, window.scrollY + top + saved * Math.max(0, height - window.innerHeight));
+      }
     }
     measure();
   },

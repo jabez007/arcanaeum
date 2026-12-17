@@ -54,6 +54,16 @@ test("recording progress after another tab clears history cannot restore old not
   assert.equal(unfinished.value.length, 0);
 });
 
+test("returning to the top removes only the current note from resume links", () => {
+  const { remember, position } = useReadingHistory();
+  remember(first, 0.4);
+  remember(second, 0.5);
+  remember(first, 0);
+  assert.equal(position(first), undefined);
+  assert.equal(position(second), 0.5);
+  assert.deepEqual(JSON.parse(storage.get("arcanaeum.reading")), [{ slug: second, fraction: 0.5 }]);
+});
+
 test("a failed clear leaves history temporary until the user retries", (t) => {
   const { remember, clear, unfinished, temporary } = useReadingHistory();
   remember(first, 0.5);
