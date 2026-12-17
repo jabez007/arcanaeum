@@ -85,7 +85,7 @@ watch(item, () => {
       <AppCard
         title="The Forgotten Pepper"
         icon="pepper"
-        description="Read my kitchen experiments"
+        description="My wife’s kitchen adventures"
         to="https://theforgottenpepper.com"
       />
     </nav>
