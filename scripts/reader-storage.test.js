@@ -42,6 +42,32 @@ test("bookmark changes include writes from another tab before its storage event 
   assert.equal(bookmarks.value.size, 0);
 });
 
+test("a storage event restores bookmarks after another tab repairs invalid JSON", () => {
+  const { bookmarks, temporary } = useBookmarks();
+  const key = "arcanaeum.bookmarks";
+  storage.set(key, "{");
+  window.dispatchEvent(Object.assign(new Event("storage"), { key }));
+  assert.equal(temporary.value, true);
+
+  storage.set(key, JSON.stringify([first]));
+  window.dispatchEvent(Object.assign(new Event("storage"), { key }));
+  assert.equal(temporary.value, false);
+  assert.ok(bookmarks.value.has(first));
+});
+
+test("a bookmark toggle reads repaired data even before the next storage event", () => {
+  const { toggleBookmark, temporary } = useBookmarks();
+  const key = "arcanaeum.bookmarks";
+  storage.set(key, "{");
+  window.dispatchEvent(Object.assign(new Event("storage"), { key }));
+  assert.equal(temporary.value, true);
+
+  storage.set(key, JSON.stringify([first]));
+  toggleBookmark(second);
+  assert.deepEqual(JSON.parse(storage.get(key)), [first, second]);
+  assert.equal(temporary.value, false);
+});
+
 test("recording progress after another tab clears history cannot restore old notes", () => {
   const { remember, unfinished } = useReadingHistory();
   const key = "arcanaeum.reading";
@@ -82,6 +108,27 @@ test("a failed clear leaves history temporary until the user retries", (t) => {
   clear();
   assert.equal(temporary.value, false);
   assert.equal(storage.has("arcanaeum.reading"), false);
+});
+
+test("returning to the title retries a failed removal until it succeeds", (t) => {
+  const { remember, position, temporary } = useReadingHistory();
+  const key = "arcanaeum.reading";
+  remember(first, 0.5);
+  const remove = t.mock.method(localStorage, "removeItem");
+  remove.mock.mockImplementationOnce(() => {
+    throw new Error("Storage unavailable");
+  });
+  remember(first, 0);
+  assert.equal(temporary.value, true);
+  assert.ok(storage.has(key));
+  window.dispatchEvent(Object.assign(new Event("storage"), { key }));
+  assert.equal(position(first), undefined);
+
+  remember(first, 0);
+  assert.equal(storage.has(key), false);
+  assert.equal(temporary.value, false);
+  remember(first, 0);
+  assert.equal(remove.mock.callCount(), 2);
 });
 
 test("failed bookmark writes keep earlier changes in this tab", (t) => {

@@ -1,18 +1,20 @@
-import { readonly, ref, shallowRef } from "vue";
+import { computed, ref, shallowRef } from "vue";
 
 // Each open tab has its own reactive view of the same browser list.
 export function createStoredList<T>(key: string, decode: (entries: unknown[]) => T[]) {
   const entries = shallowRef<T[]>([]);
-  const temporary = ref(false);
+  const status = ref<"synced" | "read-failed" | "write-pending">("synced");
+  const temporary = computed(() => status.value !== "synced");
 
   function refresh() {
     // A failed write leaves this tab with changes that storage doesn't have.
-    if (temporary.value) return;
+    if (status.value === "write-pending") return;
     try {
       const saved: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
       entries.value = Array.isArray(saved) ? decode(saved) : [];
+      status.value = "synced";
     } catch {
-      temporary.value = true;
+      status.value = "read-failed";
     }
   }
 
@@ -20,14 +22,14 @@ export function createStoredList<T>(key: string, decode: (entries: unknown[]) =>
     // Storage events can arrive after a click or a pending progress save.
     refresh();
     const next = change(entries.value);
-    if (next === entries.value) return;
+    if (next === entries.value && status.value !== "write-pending") return;
     entries.value = next;
     try {
       if (next.length) localStorage.setItem(key, JSON.stringify(next));
       else localStorage.removeItem(key);
-      temporary.value = false;
+      status.value = "synced";
     } catch {
-      temporary.value = true;
+      status.value = "write-pending";
     }
   }
 
@@ -38,5 +40,5 @@ export function createStoredList<T>(key: string, decode: (entries: unknown[]) =>
   refresh();
   window.addEventListener("storage", onStorage);
   import.meta.hot?.dispose(() => window.removeEventListener("storage", onStorage));
-  return { entries, temporary: readonly(temporary), update };
+  return { entries, temporary, update };
 }
