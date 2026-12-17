@@ -9,6 +9,12 @@ import SubjectGlyph from "./SubjectGlyph.vue";
 const latest = getRecentPosts(3);
 const { unfinished, temporary, clear } = useReadingHistory();
 const revealed = ref(false);
+const clearFailed = ref(false);
+
+function clearHistory() {
+  clear();
+  clearFailed.value = temporary.value;
+}
 </script>
 <template>
   <div class="shelf">
@@ -26,9 +32,13 @@ const revealed = ref(false);
       </RouterLink>
       <div class="history">
         <small>{{ temporary ? "Until you reload this tab" : "Saved in this browser" }}</small>
-        <button @click="clear">Clear reading history</button>
+        <button @click="clearHistory">Clear reading history</button>
       </div>
     </section>
+    <p v-if="clearFailed" class="resume" role="status">
+      History cleared in this tab only. Saved notes may return when you reload.
+      <button @click="clearHistory">Try again</button>
+    </p>
     <section class="latest">
       <h2>Recent field notes</h2>
       <RouterLink v-for="note in latest" :key="note.slug" class="note" :to="'/blog/' + note.slug">

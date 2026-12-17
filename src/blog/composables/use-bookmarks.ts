@@ -1,31 +1,17 @@
-import { readonly, ref } from "vue";
+import { computed, readonly } from "vue";
+import { createStoredList } from "./stored-list";
 
-const key = "arcanaeum.bookmarks";
-const temporary = ref(false);
-function readBookmarks(): Set<string> {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
-    if (Array.isArray(saved)) return new Set(saved.filter((value) => typeof value === "string"));
-  } catch {
-    temporary.value = true;
-  }
-  return new Set();
-}
-
-const bookmarks = ref(readBookmarks());
+const { entries, temporary, update } = createStoredList("arcanaeum.bookmarks", (saved) =>
+  saved.filter((value) => typeof value === "string"),
+);
+const bookmarks = computed(() => readonly(new Set(entries.value)));
 
 function toggleBookmark(slug: string) {
-  const saved = bookmarks.value;
-  if (saved.has(slug)) saved.delete(slug);
-  else saved.add(slug);
-  try {
-    localStorage.setItem(key, JSON.stringify([...saved]));
-    temporary.value = false;
-  } catch {
-    temporary.value = true;
-  }
+  update((current) =>
+    current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug],
+  );
 }
 
 export function useBookmarks() {
-  return { bookmarks: readonly(bookmarks), temporary: readonly(temporary), toggleBookmark };
+  return { bookmarks, temporary, toggleBookmark };
 }
