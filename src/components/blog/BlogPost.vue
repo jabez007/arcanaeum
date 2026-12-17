@@ -462,19 +462,28 @@ footer,
 }
 
 .post-content :deep(table) {
-  /* Keep wide tables scrollable without widening the article. */
+  /* Size columns by whole words before scrolling inside the article. */
   display: block;
   overflow-x: auto;
+  overflow-wrap: normal;
   width: 100%;
+  font-size: var(--blog-font-size-base);
+  line-height: var(--blog-line-height-base);
   border-collapse: collapse;
   margin: var(--blog-spacing-xl) 0;
 }
 
+.post-content :deep(table code),
+.post-content :deep(th) {
+  white-space: nowrap;
+}
+
 .post-content :deep(th),
 .post-content :deep(td) {
-  padding: var(--blog-spacing-sm) var(--blog-spacing-md);
+  padding: var(--blog-spacing-sm) 0.75rem;
   border: 1px solid var(--blog-border);
   text-align: left;
+  vertical-align: top;
 }
 
 .post-content :deep(th) {
