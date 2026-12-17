@@ -21,6 +21,7 @@ const markers = [
     stroke="#afacdf"
   >
     <defs>
+      <path id="deck" d="M99 331L312 274L503 328L293 405Z" />
       <linearGradient id="lid" x2="1" y2="1">
         <stop stop-color="#474372" />
         <stop offset="1" stop-color="#10152e" />
@@ -63,10 +64,10 @@ const markers = [
         ')'
       "
     />
-    <g stroke="#c5c3ed" stroke-width="1.5" stroke-linejoin="round">
+    <g class="laptop" stroke="#c5c3ed" stroke-width="1.5" stroke-linejoin="round">
       <path d="M93 358L305 293L500 349L288 438Z" fill="url(#lines)" opacity=".7" stroke="none" />
       <path d="M99 331L312 274L503 328V341L293 418L99 345Z" fill="url(#lid)" />
-      <path d="M99 331L312 274L503 328L293 405Z" fill="#414468" />
+      <use href="#deck" fill="#414468" />
       <path d="M310 278L448 319L311 364L175 321Z" fill="#090d1e" />
       <g transform="matrix(1 .3 -1.55 .49 310 282)" fill="#141831" stroke-width="1">
         <rect
@@ -101,6 +102,8 @@ const markers = [
           </g>
         </g>
       </g>
+      <use class="cover" href="#deck" fill="url(#lid)" />
+      <path class="rim" d="M130 223L503 328" stroke-width="2.5" stroke-linecap="round" />
       <path class="power" d="M343 394L358 389" stroke="#72efdc" stroke-width="3" />
     </g>
     <g class="wifi" stroke="#72efdc" stroke-width="2" stroke-linecap="round">
@@ -194,19 +197,55 @@ const markers = [
 [data-chapter="III"] .power {
   stroke-width: 4;
 }
-.lid {
-  /* Project the lid onto the keyboard plane, keeping the hinge endpoints fixed. */
+@property --arcanaeum-lid-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+.laptop {
+  --arcanaeum-lid-angle: 0deg;
+  --edge-on: 52deg;
+  transition: --arcanaeum-lid-angle 0.65s ease-in-out;
+}
+[data-chapter="III"] .laptop {
+  --arcanaeum-lid-angle: 90deg;
+}
+.lid,
+.cover {
+  /* Work along the hinge from (312, 274) to (503, 328). Only the axis
+     perpendicular to it changes as the lid swings toward the viewer. */
+  --hinge: atan2(54, 191);
   transform-origin: 312px 274px;
-  transition: transform 0.65s ease-in-out;
+  transform: rotate(var(--hinge)) matrix(1, 0, var(--slide), var(--rise), 0, 0)
+    rotate(calc(-1 * var(--hinge)));
+  /* Firefox can still paint strokes on a fully flattened SVG group. */
+  opacity: clamp(0, calc(100 * var(--rise)), 1);
+}
+.rim {
+  --tilt: sin(var(--arcanaeum-lid-angle) - var(--edge-on));
+  opacity: clamp(0, calc(1 - 12 * max(var(--tilt), -1 * var(--tilt))), 1);
+}
+/* Project each face from its drawn position to the shared edge. */
+.lid {
+  --turn: min(var(--edge-on), var(--arcanaeum-lid-angle));
+  --rise: calc(sin(var(--edge-on) - var(--turn)) / sin(var(--edge-on)));
+  --slide: sin(var(--turn));
+}
+.cover {
+  --range: calc(90deg - var(--edge-on));
+  --turn: min(var(--range), 90deg - var(--arcanaeum-lid-angle));
+  --rise: calc(sin(var(--range) - var(--turn)) / sin(var(--range)));
+  /* Parallel reach of the closed and open corners, in units of deck depth. */
+  --slide: calc(1.68 * (1 - cos(var(--turn))) - 0.58 * sin(var(--turn)));
 }
 .display {
-  transition: opacity 0.25s;
+  opacity: clamp(0, calc(3 * var(--rise)), 1);
 }
-[data-chapter="III"] .lid {
-  transform: matrix(0.642, 0.403, 1.26, -0.42, 0, 0);
-}
-[data-chapter="III"] .display {
-  opacity: 0;
+@supports not (transform: rotate(atan2(54, 191))) {
+  .cover,
+  .rim {
+    display: none;
+  }
 }
 [data-chapter="I"] .display {
   animation: boot 0.65s ease-out;
