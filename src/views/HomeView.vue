@@ -51,7 +51,7 @@ watch(item, () => {
           <RouterLink
             v-for="entry in investigations"
             :key="entry.id"
-            :to="{ path: '/', query: { plate: entry.id } }"
+            :to="{ path: '/', query: { ...route.query, plate: entry.id } }"
             replace
             :aria-current="entry === item ? 'page' : 'false'"
             :class="{ chosen: entry === item }"

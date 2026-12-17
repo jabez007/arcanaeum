@@ -33,6 +33,10 @@ const matches = computed(() => {
       ("tags" in item && item.tags?.some((tag) => tag.toLowerCase().includes(term))),
   );
 });
+function destination(path: string) {
+  const inArchive = route.name === "BlogList" || route.name === "BlogPost";
+  return inArchive && path.startsWith("/blog/") ? { path, query: route.query } : path;
+}
 function open() {
   query.value = "";
   dialog.value?.querySelector(".choices")?.scrollTo(0, 0);
@@ -102,9 +106,13 @@ onUnmounted(() => window.removeEventListener("keydown", shortcut));
         @keydown.enter.prevent="dialog?.querySelector('a')?.click()"
       />
       <div class="choices">
-        <RouterLink v-for="item in matches" :key="item.to" :to="item.to" @click="dialog?.close()">{{
-          item.title
-        }}</RouterLink>
+        <RouterLink
+          v-for="item in matches"
+          :key="item.to"
+          :to="destination(item.to)"
+          @click="dialog?.close()"
+          >{{ item.title }}</RouterLink
+        >
         <p v-if="!matches.length" role="status">
           No matching pages. Try a shorter name or a topic like Linux.
         </p>

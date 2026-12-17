@@ -84,8 +84,10 @@ function clearHistory() {
           ><h2>On the workbench</h2>
           <p>
             Can a constellation explain a network outage?
-            <RouterLink to="/?plate=wifi">Try the Wi-Fi experiment</RouterLink> and watch the
-            missing star return.
+            <RouterLink :to="{ path: '/', query: { ...$route.query, plate: 'wifi' } }">
+              Try the Wi-Fi experiment
+            </RouterLink>
+            and watch the missing star return.
           </p></template
         >
       </div>
