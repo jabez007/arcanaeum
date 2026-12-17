@@ -1,363 +1,367 @@
-<template>
-  <Transition name="fade-slide" mode="out-in">
-    <article class="blog-post" v-if="post" :key="post.slug">
-      <header class="post-header">
-        <nav class="breadcrumb">
-          <router-link to="/blog" class="back-link">
-            <svg
-              viewBox="0 0 24 24"
-              width="18"
-              height="18"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="nav-arrow"
-            >
-              <line x1="19" y1="12" x2="5" y2="12"></line>
-              <polyline points="12 19 5 12 12 5"></polyline>
-            </svg>
-            Back to Blog
-          </router-link>
-        </nav>
-
-        <div class="post-meta">
-          <time>{{ formatDate(post.frontmatter.date) }}</time>
-          <span v-if="post.frontmatter.author" class="author">
-            by
-            <router-link :to="`/blog/author/${post.frontmatter.author}`" class="author-link">
-              {{ post.frontmatter.author }}
-            </router-link>
-          </span>
-          <span class="blog-badge blog-badge-reading-time">{{ post.readingTime }} min read</span>
-        </div>
-
-        <h1>{{ post.frontmatter.title }}</h1>
-
-        <div class="post-tags" v-if="post.frontmatter.tags">
-          <router-link
-            v-for="tag in post.frontmatter.tags"
-            :key="tag"
-            :to="`/blog/tag/${tag}`"
-            class="blog-tag tag-link"
-          >
-            {{ tag }}
-          </router-link>
-        </div>
-      </header>
-
-      <div class="post-content" v-html="post.content"></div>
-
-      <!-- Related Posts -->
-      <section v-if="relatedPosts.length > 0" class="related-posts">
-        <h3>Related Posts</h3>
-        <div class="related-grid">
-          <router-link
-            v-for="relatedPost in relatedPosts"
-            :key="relatedPost.slug"
-            :to="`/blog/${relatedPost.slug}`"
-            class="blog-card related-card"
-          >
-            <h4>{{ relatedPost.frontmatter.title }}</h4>
-            <p>{{ relatedPost.frontmatter.excerpt }}</p>
-            <div class="related-meta">
-              <time>{{ formatDate(relatedPost.frontmatter.date) }}</time>
-              <span class="blog-badge blog-badge-reading-time"
-                >{{ relatedPost.readingTime }} min read</span
-              >
-            </div>
-          </router-link>
-        </div>
-      </section>
-
-      <footer class="post-footer">
-        <div class="post-navigation">
-          <router-link v-if="olderPost" :to="`/blog/${olderPost.slug}`" class="nav-link prev">
-            <span class="nav-label">Previous Post</span>
-            <span class="nav-title">{{ olderPost.frontmatter.title }}</span>
-          </router-link>
-
-          <router-link v-if="newerPost" :to="`/blog/${newerPost.slug}`" class="nav-link next">
-            <span class="nav-label">Next Post</span>
-            <span class="nav-title">{{ newerPost.frontmatter.title }}</span>
-          </router-link>
-        </div>
-      </footer>
-
-      <!-- Back to Top Button -->
-      <Transition name="fade">
-        <button
-          v-if="showBackToTop"
-          @click="scrollToTop"
-          class="blog-btn-scroll-top"
-          aria-label="Back to top"
-        >
-          <svg viewBox="0 0 24 24" class="scroll-arrow" width="24" height="24">
-            <path
-              d="M12 4l-8 8h6v8h4v-8h6l-8-8z"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-            <path
-              d="M7 11l5-5 5 5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </button>
-      </Transition>
-    </article>
-
-    <div v-else-if="!postLoading && error" class="blog-error" key="error">
-      <h1>Error Loading Post</h1>
-      <p>{{ error }}</p>
-      <router-link to="/blog" class="blog-btn blog-btn-primary">
-        <svg
-          viewBox="0 0 24 24"
-          width="18"
-          height="18"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="nav-arrow"
-        >
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-        Back to Blog
-      </router-link>
-    </div>
-
-    <div v-else-if="!postLoading" class="not-found" key="not-found">
-      <h1>Post not found</h1>
-      <p>The post you're looking for doesn't exist or has been moved.</p>
-      <router-link to="/blog" class="blog-btn blog-btn-primary">
-        <svg
-          viewBox="0 0 24 24"
-          width="18"
-          height="18"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="nav-arrow"
-        >
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-        Back to Blog
-      </router-link>
-    </div>
-
-    <div v-else class="blog-loading" key="loading">Loading post...</div>
-  </Transition>
-</template>
-
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from "vue";
-import { useBlog } from "@/blog/composables/use-blog";
-import type { BlogPost, BlogPostMetadata } from "@/blog/types";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { useRoute } from "vue-router";
+import { useReadingHistory } from "@/blog/composables/use-reading-history";
+import { formatDate } from "@/blog/utils/date";
+import { getAllPosts, getPostBySlug } from "@/blog/utils/blog-loader";
+import { getRelatedPosts } from "@/blog/utils/blog-searcher";
+import { useBookmarks } from "@/blog/composables/use-bookmarks";
+import SubjectGlyph from "../SubjectGlyph.vue";
+import { investigationFor } from "@/blog/investigations";
+import type { BlogPost } from "@/blog/types";
 
-interface Props {
-  slug: string;
+const { bookmarks, toggleBookmark, temporary } = useBookmarks();
+const route = useRoute();
+const { position, remember } = useReadingHistory();
+const props = defineProps<{ slug: string }>();
+const post = ref<BlogPost>();
+const loading = ref(true);
+const content = ref<HTMLElement>();
+const progress = ref(0);
+const posts = getAllPosts();
+const index = computed(() => posts.findIndex((p) => p.slug === props.slug));
+const related = computed(() => (post.value ? getRelatedPosts(post.value) : []));
+const investigation = computed(() => investigationFor(props.slug));
+
+// Store a fraction of the article body so opening the contents or resizing the window
+// doesn't include the changing header height in the saved position.
+let pending: { slug: string; fraction: number } | undefined;
+let timer: number | undefined;
+function flush() {
+  window.clearTimeout(timer);
+  if (pending) remember(pending.slug, pending.fraction);
+  pending = undefined;
+}
+function record() {
+  measure();
+  if (!content.value || !post.value || loading.value) return;
+  const { top, height, bottom } = content.value.getBoundingClientRect();
+  if (top >= 0 || height <= window.innerHeight) return;
+  const fraction = bottom <= window.innerHeight + 1 ? 1 : -top / (height - window.innerHeight);
+  pending = { slug: post.value.slug, fraction };
+  window.clearTimeout(timer);
+  timer = window.setTimeout(flush, 250);
+}
+function measure() {
+  if (!content.value) return;
+  const end = content.value.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
+  progress.value = end > 0 ? Math.min(1, window.scrollY / end) : 1;
+}
+watch(
+  () => props.slug,
+  async (slug, _, onCleanup) => {
+    let current = true;
+    onCleanup(() => {
+      current = false;
+    });
+    flush();
+    loading.value = true;
+    const result = await getPostBySlug(slug);
+    if (!current) return;
+    post.value = result;
+    loading.value = false;
+    await nextTick();
+    const saved = route.hash === "#resume" && position(slug);
+    if (saved) {
+      await document.fonts.ready;
+      await new Promise(requestAnimationFrame);
+      if (!current || !content.value) return;
+      const { top, height } = content.value.getBoundingClientRect();
+      window.scrollTo(0, window.scrollY + top + saved * Math.max(0, height - window.innerHeight));
+    }
+    measure();
+  },
+  { immediate: true },
+);
+onMounted(() => {
+  window.addEventListener("pagehide", flush);
+  window.addEventListener("scroll", record, { passive: true });
+  window.addEventListener("resize", measure);
+});
+onUnmounted(() => {
+  window.removeEventListener("pagehide", flush);
+  window.removeEventListener("scroll", record);
+  flush();
+  window.removeEventListener("resize", measure);
+});
+
+function jump(id: string) {
+  const heading = document.getElementById(id);
+  heading?.focus({ preventScroll: true });
+  heading?.scrollIntoView();
 }
 
-const props = defineProps<Props>();
-
-const { posts, postLoading, error, getPost, getRelatedPostsForPost, loadPosts } = useBlog();
-
-// Synchronously set loading true before any rendering to prevent "not found" flash
-postLoading.value = true;
-
-const post = ref<BlogPost | undefined>(undefined);
-const relatedPosts = ref<BlogPostMetadata[]>([]);
-
-const allPosts = computed(() => posts.value);
-
-const currentIndex = computed((): number => {
-  if (!post.value) return -1;
-  return allPosts.value.findIndex((p) => p.slug === post.value?.slug);
-});
-
-const olderPost = computed((): BlogPostMetadata | undefined => {
-  const index = currentIndex.value;
-  return index >= 0 && index < allPosts.value.length - 1 ? allPosts.value[index + 1] : undefined;
-});
-
-const newerPost = computed((): BlogPostMetadata | undefined => {
-  const index = currentIndex.value;
-  return index > 0 ? allPosts.value[index - 1] : undefined;
-});
-
-const formatDate = (dateString: string): string => {
-  return new Date(dateString).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-};
-
-const showBackToTop = ref(false);
-
-const handleScroll = () => {
-  showBackToTop.value = window.scrollY > 500;
-};
-
-const scrollToTop = () => {
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.scrollTo({ top: 0, behavior: reducedMotion ? "instant" : "smooth" });
-};
-
-const loadPostData = async (): Promise<void> => {
-  postLoading.value = true;
-  post.value = undefined;
-  relatedPosts.value = [];
-  showBackToTop.value = false;
-
+async function copyExample(event: MouseEvent) {
+  const button = (event.target as HTMLElement).closest<HTMLButtonElement>(".copy-code");
+  const code = button?.nextElementSibling?.querySelector("code");
+  if (!button || !code) return;
   try {
-    // Ensure we have the post list for navigation and related posts
-    // Use preserveError=true so we don't clear an error if one already exists
-    if (allPosts.value.length === 0) {
-      loadPosts(true);
-    }
-
-    const foundPost = await getPost(props.slug);
-    if (foundPost) {
-      post.value = foundPost;
-      relatedPosts.value = getRelatedPostsForPost(foundPost);
-
-      // Wait for the new post to be rendered before scrolling
-      await nextTick();
-      window.scrollTo(0, 0);
-
-      // Update page title
-      if (foundPost.frontmatter.title) {
-        document.title = `${foundPost.frontmatter.title} - Blog`;
-      }
-    } else {
-      post.value = undefined;
-    }
-  } catch (err) {
-    console.error(`Error in loadPostData for ${props.slug}:`, err);
-  } finally {
-    postLoading.value = false;
+    await navigator.clipboard.writeText(code.textContent ?? "");
+    button.textContent = "Copied";
+  } catch {
+    window.getSelection()?.selectAllChildren(code);
+    button.textContent = "Code selected. Copy manually.";
   }
-};
-
-// Watch for slug changes (when navigating between posts)
-watch(() => props.slug, loadPostData);
-
-onMounted(() => {
-  window.addEventListener("scroll", handleScroll, { passive: true });
-  loadPostData();
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener("scroll", handleScroll);
-});
+  window.setTimeout(() => {
+    button.textContent = "Copy code";
+  }, 2500);
+}
 </script>
+
+<template>
+  <div class="reader">
+    <RouterLink :to="{ path: '/blog', query: $route.query }">← Back to field notes</RouterLink>
+    <p v-if="loading" role="status">Loading field note…</p>
+    <h1 v-else-if="!post">Field note unavailable</h1>
+    <article v-else class="blog-post" :key="post.slug">
+      <div
+        class="progress"
+        aria-hidden="true"
+        :style="{ transform: 'scaleX(' + progress + ')' }"
+      ></div>
+      <header>
+        <h1 id="page-title" tabindex="-1">{{ post.frontmatter.title }}</h1>
+        <p class="excerpt">{{ post.frontmatter.excerpt }}</p>
+        <time :datetime="post.frontmatter.date">{{ formatDate(post.frontmatter.date) }}</time> ·
+        {{ post.readingTime }} min read
+        <template v-if="post.frontmatter.author">
+          · <RouterLink to="/about">{{ post.frontmatter.author }}</RouterLink></template
+        >
+        <button class="bookmark" :aria-pressed="bookmarks.has(slug)" @click="toggleBookmark(slug)">
+          <svg
+            width="17"
+            height="20"
+            viewBox="0 0 17 20"
+            stroke="currentColor"
+            :fill="bookmarks.has(slug) ? 'currentColor' : 'none'"
+            aria-hidden="true"
+          >
+            <path d="M2 1H15V18L8.5 13L2 18Z" />
+          </svg>
+          {{ bookmarks.has(slug) ? "Bookmarked" : "Bookmark" }}
+        </button>
+        <p v-if="temporary" role="status">
+          Bookmarks last until you reload this tab. Browser storage is unavailable.
+        </p>
+      </header>
+      <nav
+        v-if="investigation"
+        class="series"
+        :aria-label="investigation.chapters.length > 1 ? 'Series' : 'Investigation'"
+      >
+        <h2>
+          <RouterLink class="illustration" :to="{ path: '/', query: { plate: investigation.id } }"
+            ><SubjectGlyph :item="investigation" />{{ investigation.title }} ↗</RouterLink
+          >
+        </h2>
+        <template v-if="investigation.chapters.length > 1">
+          <RouterLink
+            v-for="chapter in investigation.chapters"
+            :key="chapter.slug"
+            :to="{ path: '/blog/' + chapter.slug, query: $route.query }"
+            >{{ chapter.number }}. {{ chapter.label }}</RouterLink
+          >
+        </template>
+      </nav>
+      <details v-if="post.sections.length">
+        <summary>On this page</summary>
+        <button v-for="section in post.sections" :key="section.id" @click="jump(section.id)">
+          {{ section.title }}
+        </button>
+      </details>
+      <div ref="content" class="post-content" v-html="post.content" @click="copyExample"></div>
+      <footer>
+        <RouterLink
+          v-for="tag in post.frontmatter.tags"
+          :key="tag"
+          :to="{ name: 'BlogTag', params: { tag } }"
+          >#{{ tag }}</RouterLink
+        >
+      </footer>
+      <nav v-if="related.length" aria-label="Related notes">
+        <h2>Related field notes</h2>
+        <RouterLink
+          v-for="note in related"
+          :key="note.slug"
+          :to="{ path: '/blog/' + note.slug, query: $route.query }"
+          >{{ note.frontmatter.title }}</RouterLink
+        >
+      </nav>
+      <nav class="adjacent" aria-label="Chronological">
+        <RouterLink
+          v-if="posts[index + 1]"
+          :to="{ path: '/blog/' + posts[index + 1].slug, query: $route.query }"
+          >← {{ posts[index + 1].frontmatter.title }}</RouterLink
+        >
+        <RouterLink
+          v-if="posts[index - 1]"
+          :to="{ path: '/blog/' + posts[index - 1].slug, query: $route.query }"
+          >{{ posts[index - 1].frontmatter.title }} →</RouterLink
+        >
+      </nav>
+      <button
+        class="top"
+        v-if="progress > 0.1"
+        aria-label="Back to top"
+        @click="jump('page-title')"
+      >
+        ↑
+      </button>
+    </article>
+  </div>
+</template>
 
 <style>
 @import "highlight.js/styles/atom-one-dark.css";
 @import "@/assets/blog/theme.css";
 </style>
-
 <style scoped>
-.blog-post {
-  width: 100%;
-  min-width: 0;
-  max-width: 1000px;
-  min-height: 100vh;
-  margin: 2rem auto;
-  padding: var(--blog-spacing-xl);
-  background: var(--blog-background);
-  border-radius: var(--blog-radius-xl);
-  box-shadow: var(--blog-shadow-sm);
+nav h2 a.illustration {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--arcanaeum-brass);
 }
-
-.breadcrumb {
-  margin-bottom: var(--blog-spacing-xl);
-  text-align: left;
+.illustration svg {
+  flex-shrink: 0;
 }
-
-.back-link {
+.reader {
+  width: min(88%, 790px);
+  margin: 2.5rem auto 6rem;
+  color: var(--arcanaeum-muted);
+  overflow-wrap: anywhere;
+}
+.reader .bookmark {
   display: inline-flex;
   align-items: center;
-  gap: var(--blog-spacing-xs);
-  color: var(--blog-text-muted);
-  text-decoration: none;
-  font-size: 0.95rem;
-  font-weight: 500;
-  transition: all var(--blog-transition-base);
-  padding: var(--blog-spacing-xs) var(--blog-spacing-sm);
-  border-radius: var(--blog-radius-md);
-  border: 1px solid transparent;
-  line-height: 1;
+  gap: 0.35rem;
+  margin-left: 1rem;
+  vertical-align: middle;
+  padding: 0.35rem 0;
 }
-
-.back-link:hover {
-  color: var(--blog-primary-light);
-  background: var(--blog-background-elevated);
-  border-color: var(--blog-border-mystical);
-  transform: translateX(-4px);
+.reader .bookmark[aria-pressed="true"] {
+  color: var(--arcanaeum-brass);
 }
-
-.post-header {
-  margin-bottom: var(--blog-spacing-2xl);
+.bookmark[aria-pressed="true"] svg {
+  animation: settle 0.35s ease-out;
+}
+@keyframes settle {
+  from {
+    transform: translateY(-6px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@media (max-width: 650px) {
+  .reader .bookmark {
+    display: flex;
+    margin: 0.25rem 0 0;
+  }
+}
+.progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  height: 3px;
+  background: var(--arcanaeum-brass);
+  transform-origin: left;
+}
+h1 {
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  color: var(--arcanaeum-text);
+  margin: 2rem 0 1rem;
+}
+.excerpt {
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+}
+a,
+button,
+summary,
+.post-content :deep(a),
+.post-content :deep(.copy-code) {
+  font: inherit;
+  padding: 0;
+  color: var(--arcanaeum-mint);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+a:hover,
+button:hover,
+summary:hover,
+.post-content :deep(a:hover),
+.post-content :deep(.copy-code:hover) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+details,
+nav,
+footer {
+  border-block-start: 1px solid var(--archive-rule);
+  margin: 1.5rem 0;
+  padding-top: 1rem;
+}
+details button,
+nav a {
+  display: block;
+  padding: 0.35rem 0;
+}
+details {
+  border-bottom: 1px solid var(--archive-rule);
+  padding-bottom: 1rem;
+}
+nav h2 {
+  color: var(--arcanaeum-brass);
+  font: 1.25rem var(--arcanaeum-font-display);
+  margin-bottom: 0.5rem;
+}
+nav a[aria-current] {
+  color: var(--arcanaeum-text);
+  font-weight: 600;
+}
+footer,
+.adjacent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+.adjacent {
+  justify-content: space-between;
+}
+.top {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  border-radius: 50%;
+  border: 1px solid var(--archive-rule);
+  background: var(--arcanaeum-ink);
+  width: 44px;
+  height: 44px;
   text-align: center;
+  font-size: 1.4rem;
 }
-
-.post-meta {
-  color: var(--blog-text-muted);
-  margin-bottom: var(--blog-spacing-lg);
-  font-size: 0.95rem;
-  display: flex;
-  justify-content: center;
-  gap: var(--blog-spacing-lg);
-  flex-wrap: wrap;
-  align-items: center;
+.post-content :deep(h2) {
+  scroll-margin-top: 1rem;
 }
-
-.author-link {
-  color: var(--blog-primary);
-  text-decoration: none;
-  transition: color var(--blog-transition-base);
+.post-content :deep(.example) {
+  background: var(--blog-background-light);
+  margin: 2rem 0;
+  border-left: 2px solid var(--arcanaeum-brass);
 }
-
-.author-link:hover {
-  color: var(--blog-primary-dark);
+.post-content :deep(.copy-code) {
+  display: block;
+  margin-left: auto;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
 }
-
-.post-header h1 {
-  font-size: clamp(2rem, 4vw, 3rem);
-  overflow-wrap: anywhere;
-  margin-bottom: var(--blog-spacing-lg);
-  color: var(--blog-text-primary);
-  line-height: var(--blog-line-height-tight);
+.post-content :deep(strong) {
+  font-weight: 700;
 }
-
-.post-tags {
-  display: flex;
-  gap: var(--blog-spacing-sm);
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.tag-link {
-  text-decoration: none;
-  transition: all var(--blog-transition-base);
-}
-
 .post-content {
   max-width: 72ch;
   margin-inline: auto;
@@ -368,19 +372,6 @@ onBeforeUnmount(() => {
   font-size: var(--blog-font-size-lg);
   color: var(--blog-text-primary);
   margin-bottom: var(--blog-spacing-2xl);
-}
-
-.post-content :deep(h1) {
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  line-height: 1.35;
-  margin-bottom: var(--blog-spacing-lg);
-  font-family: var(--blog-font-heading);
-  font-weight: 700;
-  background: var(--blog-gradient-mystical);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  text-shadow: 0 0 30px rgba(139, 92, 246, 0.3);
 }
 
 .post-content :deep(h2) {
@@ -431,8 +422,7 @@ onBeforeUnmount(() => {
   padding: var(--blog-spacing-lg);
   border-radius: var(--blog-radius-md);
   overflow-x: auto;
-  margin: var(--blog-spacing-xl) 0;
-  border-left: 4px solid var(--blog-primary);
+  margin: 0;
   font-family: var(--blog-font-mono);
 }
 
@@ -444,6 +434,9 @@ onBeforeUnmount(() => {
   font-family: var(--blog-font-mono);
 }
 
+.post-content :deep(.hljs-comment) {
+  color: #aab3cc;
+}
 .post-content :deep(pre code) {
   background: none;
   padding: 0;
@@ -469,19 +462,28 @@ onBeforeUnmount(() => {
 }
 
 .post-content :deep(table) {
-  /* Keep wide tables scrollable without widening the article. */
+  /* Size columns by whole words before scrolling inside the article. */
   display: block;
   overflow-x: auto;
+  overflow-wrap: normal;
   width: 100%;
+  font-size: var(--blog-font-size-base);
+  line-height: var(--blog-line-height-base);
   border-collapse: collapse;
   margin: var(--blog-spacing-xl) 0;
 }
 
+.post-content :deep(table code),
+.post-content :deep(th) {
+  white-space: nowrap;
+}
+
 .post-content :deep(th),
 .post-content :deep(td) {
-  padding: var(--blog-spacing-sm) var(--blog-spacing-md);
+  padding: var(--blog-spacing-sm) 0.75rem;
   border: 1px solid var(--blog-border);
   text-align: left;
+  vertical-align: top;
 }
 
 .post-content :deep(th) {
@@ -490,213 +492,15 @@ onBeforeUnmount(() => {
   color: var(--blog-text-primary);
 }
 
-.related-posts {
-  margin: var(--blog-spacing-2xl) 0;
-  padding-top: var(--blog-spacing-xl);
-  border-top: 2px solid var(--blog-border);
-}
-
-.related-posts h3 {
-  margin-bottom: var(--blog-spacing-lg);
-  color: var(--blog-text-primary);
-  text-align: center;
-  font-size: var(--blog-font-size-2xl);
-}
-
-.related-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-  gap: var(--blog-spacing-lg);
-}
-
-.related-card {
-  display: block;
-  text-decoration: none;
-  padding: var(--blog-spacing-lg);
-  cursor: pointer;
-  transition: all var(--blog-transition-base);
-}
-
-.related-card h4 {
-  margin-bottom: var(--blog-spacing-sm);
-  color: var(--blog-text-primary);
-  font-family: var(--blog-font-heading);
-  font-size: var(--blog-font-size-lg);
-  line-height: var(--blog-line-height-tight);
-}
-
-.related-card p {
-  color: var(--blog-text-secondary);
-  font-size: 0.9rem;
-  font-family: var(--blog-font-primary);
-  margin-bottom: var(--blog-spacing-lg);
-  line-height: var(--blog-line-height-base);
-}
-
-.related-meta {
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.8rem;
-  color: var(--blog-text-muted);
-}
-
-.post-footer {
-  margin-top: var(--blog-spacing-2xl);
-  padding-top: var(--blog-spacing-xl);
-  border-top: 2px solid var(--blog-border);
-}
-
-.post-navigation {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-areas: "prev next";
-  gap: var(--blog-spacing-xl);
-}
-
-.nav-link.prev {
-  grid-area: prev;
-}
-
-.nav-link.next {
-  grid-area: next;
-  text-align: right;
-}
-
-.nav-link {
-  display: flex;
-  flex-direction: column;
-  padding: var(--blog-spacing-lg);
-  background: var(--blog-background-light);
-  border-radius: var(--blog-radius-md);
-  text-decoration: none;
-  color: var(--blog-text-primary);
-  transition: all var(--blog-transition-base);
-}
-
-.nav-link:hover {
-  background: var(--blog-background-lighter);
-  transform: translateY(-2px);
-  box-shadow: var(--blog-shadow-sm);
-}
-
-.nav-label {
-  font-size: 0.9rem;
-  color: var(--blog-text-muted);
-  margin-bottom: var(--blog-spacing-sm);
-}
-
-.nav-title {
-  font-weight: 600;
-  line-height: var(--blog-line-height-tight);
-}
-
-.not-found {
-  text-align: center;
-  padding: var(--blog-spacing-2xl);
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.not-found h1 {
-  color: var(--blog-error);
-  margin-bottom: var(--blog-spacing-lg);
-  font-size: var(--blog-font-size-3xl);
-}
-
-.not-found p {
-  color: var(--blog-text-muted);
-  margin-bottom: var(--blog-spacing-xl);
-  font-size: var(--blog-font-size-lg);
-}
-
-@media (max-width: 768px) {
-  .blog-post {
-    padding: 1.25rem;
-    margin: 0 auto;
-    border-radius: 0;
+@media (max-width: 600px) {
+  .post-content {
+    font-size: 1.05rem;
   }
-
-  .post-header h1 {
-    font-size: var(--blog-font-size-3xl);
+  .post-content :deep(h2) {
+    font-size: 1.45rem;
   }
-
-  .post-navigation {
-    grid-template-columns: 1fr;
-    grid-template-areas: "prev" "next";
-  }
-
-  .nav-link.next {
-    text-align: left;
-  }
-
-  .related-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .post-meta {
-    flex-direction: column;
-    gap: var(--blog-spacing-sm);
-  }
-}
-
-/* Transition Animations */
-.fade-slide-enter-active,
-.fade-slide-leave-active {
-  transition: opacity 120ms ease;
-}
-
-.fade-slide-enter-from,
-.fade-slide-leave-to {
-  opacity: 0;
-}
-
-.blog-btn-scroll-top {
-  position: fixed;
-  bottom: var(--blog-spacing-xl);
-  right: max(var(--blog-spacing-lg), calc((100vw - 1000px) / 2 + 1rem));
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: var(--blog-gradient-mystical);
-  border: 2px solid var(--blog-border-mystical);
-  color: white;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--blog-shadow-lg);
-  transition: all var(--blog-transition-base);
-  z-index: 100;
-}
-
-.blog-btn-scroll-top:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 0 25px rgba(139, 92, 246, 0.6);
-  border-color: var(--blog-primary-light);
-}
-
-.blog-btn-scroll-top .scroll-arrow {
-  color: white;
-  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.8));
-  transition: transform var(--blog-transition-base);
-}
-
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-
-@media (max-width: 1250px) {
-  .blog-btn-scroll-top {
-    right: var(--blog-spacing-lg);
+  .post-content :deep(pre) {
+    padding: 0.85rem;
   }
 }
 </style>

@@ -13,10 +13,7 @@ tags:
   - self-healing
   - ssh
   - scripting
-excerpt: |
-  Ever had that moment when you SSH into your homelab server only to get... nothing? Dead silence.
-  Your trusty old laptop-turned-server has ghosted you again.
-  If you're running a homelab on repurposed hardware (guilty as charged), you've probably been there.
+excerpt: Have a Bash script reconnect your server when its Wi-Fi drops and takes your SSH session with it.
 featured: false
 draft: false
 ---

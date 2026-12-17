@@ -29,6 +29,31 @@ const md = new MarkdownIt({
   },
 });
 
+// Keep the Markdown title in the source for standalone readers. Vue renders the page title.
+function renderArticle(body) {
+  const env = {};
+  const tokens = md.parse(body, env);
+  if (tokens[0]?.type === "heading_open" && tokens[0].tag === "h1") tokens.splice(0, 3);
+  const sections = [];
+  tokens.forEach((token, index) => {
+    if (token.type !== "heading_open" || token.tag !== "h2") return;
+    const id = "section-" + (sections.length + 1);
+    token.attrSet("id", id);
+    token.attrSet("tabindex", "-1");
+    const title = md.renderer.renderInlineAsText(tokens[index + 1].children, md.options, env);
+    sections.push({ id, title });
+  });
+  return { sections, content: md.renderer.render(tokens, md.options, env) };
+}
+
+for (const rule of ["fence", "code_block"]) {
+  const render = md.renderer.rules[rule];
+  md.renderer.rules[rule] = (...args) =>
+    '<div class="example"><button type="button" class="copy-code" aria-live="polite">Copy code</button>' +
+    render(...args) +
+    "</div>";
+}
+
 function calculateReadingTime(content) {
   const wordsPerMinute = 200;
   const words = content.trim().split(/\s+/).length;
@@ -86,7 +111,7 @@ ${author}${categories ? `${categories}\n` : ""}    </item>`;
   <channel>
     <title>Commits &amp; Conjurations</title>
     <link>${escapeXml(BLOG_URL)}</link>
-    <description>Crafting code, weaving algorithms, and brewing solutions in the realm of technology</description>
+    <description>Field notes from the homelab of jabez007</description>
     <language>en-us</language>
     <lastBuildDate>${lastBuildDate}</lastBuildDate>
     <atom:link href="${escapeXml(FEED_URL)}" rel="self" type="application/rss+xml" />
@@ -145,10 +170,9 @@ function generateIndex() {
 
     postsMetadata.push(metadata);
 
-    const renderedContent = md.render(body);
     const postData = {
       ...metadata,
-      content: renderedContent,
+      ...renderArticle(body),
     };
 
     fs.writeFileSync(path.join(OUTPUT_DIR, `${slug}.json`), JSON.stringify(postData, null, 2));

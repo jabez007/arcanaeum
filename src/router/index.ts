@@ -1,9 +1,15 @@
 import { createRouter, createWebHashHistory } from "vue-router";
 import { blogRoutes } from "@/blog/router/blog-routes";
+import { getAllPosts } from "@/blog/utils/blog-loader";
 import HomeView from "@/views/HomeView.vue";
 
 const router = createRouter({
   history: createWebHashHistory(), // createWebHistory(import.meta.env.BASE_URL)
+  scrollBehavior(to, from, saved) {
+    if (saved) return saved;
+    if (to.hash === "#tools") return { el: "#tools" };
+    if (to.path !== from.path || to.name === "home") return { top: 0 };
+  },
   routes: [
     {
       path: "/",
@@ -13,6 +19,7 @@ const router = createRouter({
     {
       path: "/about",
       name: "about",
+      meta: { title: "About" },
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
@@ -21,16 +28,30 @@ const router = createRouter({
     {
       path: "/cryptotron",
       name: "cryptotron",
+      meta: { embedded: true, title: "CryptoTron" },
       component: () => import("../views/CryptoTronApp.vue"),
       children: [],
     },
     {
       path: "/heur-aegis-dex",
       name: "heur-aegis-dex",
+      meta: { embedded: true, title: "Heur Aegis DEX" },
       component: () => import("../views/HeurAegisDexApp.vue"),
     },
     ...blogRoutes,
   ],
+});
+
+router.afterEach((to, _, failure) => {
+  if (failure) return;
+  let title = to.meta.title;
+  if (to.name === "BlogPost") {
+    title =
+      getAllPosts().find((post) => post.slug === to.params.slug)?.frontmatter.title ??
+      "Note unavailable";
+  }
+  if (to.name === "BlogList" && to.query.tags) title = "#" + to.query.tags + " | Field notes";
+  document.title = title ? title + " | Archons' Arcanaeum" : "Archons' Arcanaeum";
 });
 
 export default router;

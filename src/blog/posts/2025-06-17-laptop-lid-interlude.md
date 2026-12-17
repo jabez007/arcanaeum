@@ -8,9 +8,7 @@ tags:
   - laptop-server
   - linux-power-management
   - logind
-excerpt: |
-  So you've got Proxmox humming along on your repurposed laptop — WiFi configured, VMs ready to spin up, and everything looking great.
-  Then you close the lid to tuck it away in its new home as a headless server, and... _poof_ 💤
+excerpt: Tell systemd to keep your virtual machines running when you close the laptop lid.
 featured: false
 draft: false
 ---
