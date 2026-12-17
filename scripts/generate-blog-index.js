@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { pathToFileURL } from "node:url";
 import matter from "front-matter";
 import MarkdownIt from "markdown-it";
 import hljs from "highlight.js";
@@ -30,17 +31,24 @@ const md = new MarkdownIt({
 });
 
 // Keep the Markdown title in the source for standalone readers. Vue renders the page title.
-function renderArticle(body) {
+export function renderArticle(body) {
   const env = {};
   const tokens = md.parse(body, env);
-  if (tokens[0]?.type === "heading_open" && tokens[0].tag === "h1") tokens.splice(0, 3);
+  const first = tokens.findIndex(
+    (token) => token.type !== "html_block" || token.content.replace(/<!--[\s\S]*?-->/g, "").trim(),
+  );
+  if (tokens[first]?.type === "heading_open" && tokens[first].tag === "h1") tokens.splice(first, 3);
   const sections = [];
   tokens.forEach((token, index) => {
     if (token.type !== "heading_open" || token.tag !== "h2") return;
     const id = "section-" + (sections.length + 1);
     token.attrSet("id", id);
     token.attrSet("tabindex", "-1");
-    const title = md.renderer.renderInlineAsText(tokens[index + 1].children, md.options, env);
+    // markdown-it skips code spans in renderInlineAsText. Keep the original tokens for the HTML.
+    const label = tokens[index + 1].children.map((child) =>
+      child.type === "code_inline" ? { ...child, type: "text" } : child,
+    );
+    const title = md.renderer.renderInlineAsText(label, md.options, env);
     sections.push({ id, title });
   });
   return { sections, content: md.renderer.render(tokens, md.options, env) };
@@ -206,4 +214,4 @@ function generateIndex() {
   console.log(`Successfully generated blog index, RSS feed, and rendered ${postsMetadata.length} posts.`);
 }
 
-generateIndex();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) generateIndex();
