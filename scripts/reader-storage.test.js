@@ -24,7 +24,7 @@ const { useReadingHistory } = await server.ssrLoadModule(
   "/src/blog/composables/use-reading-history.ts",
 );
 const { getAllPosts } = await server.ssrLoadModule("/src/blog/utils/blog-loader.ts");
-const [first, second] = getAllPosts().map((post) => post.slug);
+const [first, second, third] = getAllPosts().map((post) => post.slug);
 
 test.beforeEach(() => {
   storage.clear();
@@ -129,6 +129,94 @@ test("returning to the title retries a failed removal until it succeeds", (t) =>
   assert.equal(temporary.value, false);
   remember(first, 0);
   assert.equal(remove.mock.callCount(), 2);
+});
+
+test("retrying a removal preserves progress saved by another tab", (t) => {
+  const { remember, position, temporary } = useReadingHistory();
+  const key = "arcanaeum.reading";
+  remember(first, 0.5);
+  t.mock.method(localStorage, "removeItem").mock.mockImplementationOnce(() => {
+    throw new Error("Storage unavailable");
+  });
+  remember(first, 0);
+  assert.equal(temporary.value, true);
+
+  const other = { slug: second, fraction: 0.4 };
+  storage.set(key, JSON.stringify([other, ...JSON.parse(storage.get(key))]));
+  window.dispatchEvent(Object.assign(new Event("storage"), { key }));
+  assert.equal(position(first), undefined);
+  assert.equal(position(second), 0.4);
+  assert.equal(temporary.value, true);
+  remember(first, 0);
+  assert.deepEqual(JSON.parse(storage.get(key) ?? "[]"), [other]);
+  assert.equal(position(second), 0.4);
+  assert.equal(temporary.value, false);
+});
+
+test("a failed clear also drops unsaved progress beyond the three visible notes", (t) => {
+  const { remember, clear, unfinished } = useReadingHistory();
+  const key = "arcanaeum.reading";
+  const fail = () => {
+    throw new Error("Storage unavailable");
+  };
+  t.mock.method(localStorage, "setItem", fail, { times: 4 });
+  t.mock.method(localStorage, "removeItem", fail, { times: 1 });
+  for (const { slug } of getAllPosts().slice(0, 4)) remember(slug, 0.5);
+  assert.equal(unfinished.value.length, 3);
+  clear();
+  window.dispatchEvent(Object.assign(new Event("storage"), { key }));
+  const afterRefresh = unfinished.value.length;
+  clear();
+  assert.equal(afterRefresh, 0);
+});
+
+test("an unreadable list defers writes until the pending edit can be merged", (t) => {
+  const { toggleBookmark, bookmarks, temporary } = useBookmarks();
+  const key = "arcanaeum.bookmarks";
+  storage.set(key, JSON.stringify([second]));
+  t.mock.method(localStorage, "getItem").mock.mockImplementationOnce(() => {
+    throw new Error("Storage unavailable");
+  });
+  toggleBookmark(first);
+  assert.ok(bookmarks.value.has(first));
+  assert.equal(temporary.value, true);
+  assert.deepEqual(JSON.parse(storage.get(key)), [second]);
+  toggleBookmark(third);
+  assert.deepEqual(JSON.parse(storage.get(key)), [second, first, third]);
+});
+
+test("pending progress uses the latest fraction and respects another tab's deletion", (t) => {
+  const { remember } = useReadingHistory();
+  const key = "arcanaeum.reading";
+  remember(first, 0.5);
+  t.mock.method(
+    localStorage,
+    "setItem",
+    () => {
+      throw new Error("Storage unavailable");
+    },
+    { times: 2 },
+  );
+  remember(second, 0.2);
+  remember(second, 0.6);
+  storage.delete(key);
+  remember(third, 0.3);
+  assert.deepEqual(JSON.parse(storage.get(key)), [
+    { slug: third, fraction: 0.3 },
+    { slug: second, fraction: 0.6 },
+  ]);
+});
+
+test("retrying a bookmark addition keeps other tabs' bookmarks without toggling twice", (t) => {
+  const { toggleBookmark } = useBookmarks();
+  const key = "arcanaeum.bookmarks";
+  t.mock.method(localStorage, "setItem").mock.mockImplementationOnce(() => {
+    throw new Error("Storage unavailable");
+  });
+  toggleBookmark(first);
+  storage.set(key, JSON.stringify([first, second]));
+  toggleBookmark(third);
+  assert.deepEqual(JSON.parse(storage.get(key)), [first, second, third]);
 });
 
 test("failed bookmark writes keep earlier changes in this tab", (t) => {

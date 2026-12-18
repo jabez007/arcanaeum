@@ -23,7 +23,12 @@ const {
   entries: positions,
   temporary,
   update,
-} = createStoredList("arcanaeum.reading", (saved) => saved.filter(isPosition).slice(0, limit));
+  clear,
+} = createStoredList<Position>("arcanaeum.reading", {
+  decode: (saved) => saved.filter(isPosition).slice(0, limit),
+  slugOf: (entry) => entry.slug,
+  insert: (current, entry) => [entry, ...current].slice(0, limit),
+});
 const unfinished = computed(() =>
   positions.value.map((entry) => ({
     ...entry,
@@ -33,11 +38,7 @@ const unfinished = computed(() =>
 
 function remember(slug: string, fraction: number) {
   if (!Number.isFinite(fraction) || fraction < 0) return;
-  update((current) => {
-    const rest = current.filter((entry) => entry.slug !== slug);
-    if (fraction === 0 || fraction >= 1) return rest.length === current.length ? current : rest;
-    return [{ slug, fraction }, ...rest].slice(0, limit);
-  });
+  update(slug, () => (fraction === 0 || fraction >= 1 ? undefined : { slug, fraction }));
 }
 
 export function useReadingHistory() {
@@ -45,7 +46,7 @@ export function useReadingHistory() {
     unfinished,
     temporary,
     remember,
-    clear: () => update(() => []),
+    clear,
     position: (slug: string) => positions.value.find((entry) => entry.slug === slug)?.fraction,
   };
 }
