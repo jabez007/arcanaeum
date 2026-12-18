@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import ArcaneIcon from "@/components/icons/ArcaneIcon.vue";
 import { HeurAegisDexMain } from "@jabez007/heur-aegis-dex";
+// The package imports Google Fonts. A failed font stylesheet must not reject Vite's route preload.
+import dexStyles from "@jabez007/heur-aegis-dex/style.css?url";
 </script>
 
 <template>
   <div class="heur-aegis-dex-view">
+    <Teleport to="head">
+      <link rel="stylesheet" :href="dexStyles" />
+    </Teleport>
     <router-link :to="{ name: 'home' }" class="home-button" title="Return to Arcanaeum" aria-label="Return to Arcanaeum">
       <ArcaneIcon name="home" :size="24" aria-hidden="true" />
       <span class="home-text">Return to Arcanaeum</span>
@@ -14,10 +19,6 @@ import { HeurAegisDexMain } from "@jabez007/heur-aegis-dex";
     </div>
   </div>
 </template>
-
-<style>
-@import "@jabez007/heur-aegis-dex/style.css";
-</style>
 
 <style scoped>
 .heur-aegis-dex-view {

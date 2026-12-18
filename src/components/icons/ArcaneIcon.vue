@@ -19,11 +19,13 @@ const icons = {
            M12 14h3`,
   },
   pepper: {
-    // A sharp, shard-like chili pepper
+    // Curved chili with a stem, leafy cap and highlight
     viewBox: "0 0 24 24",
-    path: `M18 2l-4 4
-           M14 6c-1-1-5-1-8 2s-3 7 0 10 7 3 10 0 3-7 0-10c-1-1-2-2-2-2z
-           M7 11l3 3`,
+    path: `M2 18C7 18 9 14 10.5 9C12 4 16 4 18.5 6.5
+           C21 9 20 13 17 16C13 20 6 22 2 18Z
+           M18.5 6.5Q19 2 22 2
+           M12 6.5Q15 7 14.5 10Q18 9 20 11
+           M15.5 13Q14 15.5 11 16.5`,
   },
   tome: {
     // A book with sharp edges and a rune

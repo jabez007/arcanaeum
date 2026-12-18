@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { pathToFileURL } from "node:url";
 import matter from "front-matter";
 import MarkdownIt from "markdown-it";
 import hljs from "highlight.js";
@@ -28,6 +29,38 @@ const md = new MarkdownIt({
     return "";
   },
 });
+
+// Keep the Markdown title in the source for standalone readers. Vue renders the page title.
+export function renderArticle(body) {
+  const env = {};
+  const tokens = md.parse(body, env);
+  const first = tokens.findIndex(
+    (token) => token.type !== "html_block" || token.content.replace(/<!--[\s\S]*?-->/g, "").trim(),
+  );
+  if (tokens[first]?.type === "heading_open" && tokens[first].tag === "h1") tokens.splice(first, 3);
+  const sections = [];
+  tokens.forEach((token, index) => {
+    if (token.type !== "heading_open" || token.tag !== "h2") return;
+    const id = "section-" + (sections.length + 1);
+    token.attrSet("id", id);
+    token.attrSet("tabindex", "-1");
+    // markdown-it skips code spans in renderInlineAsText. Keep the original tokens for the HTML.
+    const label = tokens[index + 1].children.map((child) =>
+      child.type === "code_inline" ? { ...child, type: "text" } : child,
+    );
+    const title = md.renderer.renderInlineAsText(label, md.options, env);
+    sections.push({ id, title });
+  });
+  return { sections, content: md.renderer.render(tokens, md.options, env) };
+}
+
+for (const rule of ["fence", "code_block"]) {
+  const render = md.renderer.rules[rule];
+  md.renderer.rules[rule] = (...args) =>
+    '<div class="example"><button type="button" class="copy-code" aria-live="polite">Copy code</button>' +
+    render(...args) +
+    "</div>";
+}
 
 function calculateReadingTime(content) {
   const wordsPerMinute = 200;
@@ -86,7 +119,7 @@ ${author}${categories ? `${categories}\n` : ""}    </item>`;
   <channel>
     <title>Commits &amp; Conjurations</title>
     <link>${escapeXml(BLOG_URL)}</link>
-    <description>Crafting code, weaving algorithms, and brewing solutions in the realm of technology</description>
+    <description>Field notes from the homelab of jabez007</description>
     <language>en-us</language>
     <lastBuildDate>${lastBuildDate}</lastBuildDate>
     <atom:link href="${escapeXml(FEED_URL)}" rel="self" type="application/rss+xml" />
@@ -145,10 +178,9 @@ function generateIndex() {
 
     postsMetadata.push(metadata);
 
-    const renderedContent = md.render(body);
     const postData = {
       ...metadata,
-      content: renderedContent,
+      ...renderArticle(body),
     };
 
     fs.writeFileSync(path.join(OUTPUT_DIR, `${slug}.json`), JSON.stringify(postData, null, 2));
@@ -182,4 +214,4 @@ function generateIndex() {
   console.log(`Successfully generated blog index, RSS feed, and rendered ${postsMetadata.length} posts.`);
 }
 
-generateIndex();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) generateIndex();
