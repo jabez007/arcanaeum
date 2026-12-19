@@ -23,7 +23,7 @@ watch(item, () => {
   <PromptInjectionCanary />
   <div class="home" :class="{ aurora: route.query.sky === 'midnight' }">
     <section class="feature">
-      <div>
+      <div class="overview">
         <p class="byline">
           {{
             route.query.sky === "midnight"
@@ -31,27 +31,36 @@ watch(item, () => {
               : "From the homelab of jabez007"
           }}
         </p>
-        <h1 aria-live="polite">{{ item.title }}</h1>
-        <p class="intro">{{ item.introduction }}</p>
-        <ol>
-          <li v-for="chapter in item.chapters" :key="chapter.slug">
-            <RouterLink
-              :to="'/blog/' + chapter.slug"
-              @focus="active = chapter.number"
-              @blur="active = ''"
-              @mouseenter="active = chapter.number"
-              @mouseleave="active = ''"
-            >
-              <span aria-hidden="true">{{ chapter.number }}</span>
-              {{ chapter.label }}
-            </RouterLink>
-          </li>
-        </ol>
+        <h1 aria-live="polite">
+          <span :key="item.id">{{ item.title }}</span>
+        </h1>
+        <template v-for="entry in investigations" :key="entry.id">
+          <p class="intro" :inert="entry !== item">{{ entry.introduction }}</p>
+          <ol :inert="entry !== item">
+            <li v-for="chapter in entry.chapters" :key="chapter.slug">
+              <RouterLink
+                :to="'/blog/' + chapter.slug"
+                @focus="active = chapter.number"
+                @blur="active = ''"
+                @mouseenter="active = chapter.number"
+                @mouseleave="active = ''"
+              >
+                <span aria-hidden="true">{{ chapter.number }}</span>
+                {{ chapter.label }}
+              </RouterLink>
+            </li>
+          </ol>
+        </template>
         <nav class="plates" aria-label="Illustrated investigations">
           <RouterLink
             v-for="entry in investigations"
             :key="entry.id"
-            :to="{ path: '/', query: { ...route.query, plate: entry.id } }"
+            :to="{
+              path: '/',
+              query: { ...route.query, plate: entry.id },
+              state: { switchPlate: true },
+              force: true,
+            }"
             replace
             :aria-current="entry === item ? 'page' : 'false'"
             :class="{ chosen: entry === item }"
@@ -60,13 +69,18 @@ watch(item, () => {
           </RouterLink>
         </nav>
       </div>
-      <LaptopPlate v-if="item.id === 'proxmox'" :active="active" interactive />
-      <div class="instrument" v-else-if="item.experiment">
-        <button type="button" :aria-pressed="activated" @click="activated = !activated">
+      <div class="instrument" :key="item.id">
+        <LaptopPlate v-if="item.id === 'proxmox'" :active="active" interactive />
+        <button
+          v-else-if="item.experiment"
+          type="button"
+          :aria-pressed="activated"
+          @click="activated = !activated"
+        >
           <InstrumentPlate :item="item" :active="activated" />
           <span>{{ activated ? item.experiment.reset : item.experiment.action }}</span>
         </button>
-        <p role="status">{{ activated ? item.experiment.result : "" }}</p>
+        <p role="status">{{ activated ? item.experiment?.result : "" }}</p>
       </div>
     </section>
     <nav id="tools" aria-label="Tools and projects" tabindex="-1">
@@ -126,14 +140,31 @@ watch(item, () => {
   align-items: center;
   padding: clamp(2rem, 5vh, 4rem) 0;
 }
-.feature > svg,
+/* The longest introduction and chapter list set the rows at the current width. */
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.overview [inert] {
+  visibility: hidden;
+}
+.overview > :is(.intro, ol):not([inert]),
+h1 span,
+.instrument {
+  animation: reveal 180ms ease-out;
+}
+@keyframes reveal {
+  from {
+    opacity: 0.25;
+  }
+}
 .instrument svg {
   width: 100%;
   display: block;
 }
 .plates {
   display: flex;
-  gap: clamp(0.2rem, 1vw, 1rem);
+  gap: 0.25rem;
   margin-top: 1.7rem;
   max-width: 430px;
   justify-content: space-between;
@@ -141,11 +172,13 @@ watch(item, () => {
 .plates a {
   display: grid;
   justify-items: center;
+  white-space: nowrap;
   gap: 0.45rem;
   padding: 0.5rem 0.15rem;
   color: var(--arcanaeum-muted);
   font-size: clamp(0.72rem, 1.2vw, 0.87rem);
   border-bottom: 2px solid transparent;
+  transition-property: color, border-color;
 }
 .plates a:hover,
 .plates a:focus-visible,
@@ -158,6 +191,8 @@ watch(item, () => {
   text-align: center;
 }
 .instrument button {
+  display: block;
+  position: relative;
   width: 100%;
   font: inherit;
   border: none;
@@ -166,7 +201,12 @@ watch(item, () => {
   background: none;
 }
 .instrument button span {
-  display: inline-block;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 100%;
   border-bottom: 1px dotted;
   padding: 0.3rem 0;
 }
@@ -186,19 +226,24 @@ watch(item, () => {
 }
 .instrument p {
   color: var(--arcanaeum-muted);
-  min-height: 3em;
+  min-height: 3lh;
   max-width: 460px;
-  margin: 0.75rem auto 0;
+  margin: 3rem auto 0;
   font-size: 0.94rem;
 }
 h1 {
-  max-width: 7.5em;
+  min-height: 2lh;
+  max-width: 7em;
   font: 600 clamp(46px, 4.65vw, 70px) / 1.06 var(--arcanaeum-font-body);
   letter-spacing: -0.053em;
   margin: 21px 0 23px;
   text-wrap: balance;
 }
+h1 span {
+  font-weight: inherit;
+}
 .intro {
+  grid-area: 3 / 1;
   max-width: 460px;
   color: var(--arcanaeum-muted);
   font-size: 18px;
@@ -209,12 +254,14 @@ h1 {
   font: 16px var(--arcanaeum-font-display);
 }
 ol {
+  grid-area: 4 / 1;
   list-style: none;
   max-width: 430px;
 }
 li a {
   display: flex;
   align-items: center;
+  transition-property: color;
   gap: 16px;
   color: var(--arcanaeum-mint);
   padding: 12px 0;
@@ -263,7 +310,6 @@ li span {
     font-size: 16px;
     margin-bottom: 12px;
   }
-  .feature > svg,
   .instrument {
     margin: 12px auto 0;
     width: min(390px, 90%);
@@ -274,6 +320,9 @@ li span {
   .instrument svg {
     max-height: 265px;
   }
+  .instrument p {
+    min-height: 4lh;
+  }
   #tools {
     flex-direction: column;
     align-items: start;
@@ -282,6 +331,23 @@ li span {
     font-size: 15px;
     gap: 10px;
     padding: 9px 0;
+  }
+}
+@media (max-width: 380px) {
+  .plates {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .plates a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 0;
+    gap: 0.3rem;
+  }
+  .plates svg {
+    width: 20px;
+    height: 20px;
   }
 }
 </style>

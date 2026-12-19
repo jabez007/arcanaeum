@@ -8,6 +8,10 @@ const router = createRouter({
   scrollBehavior(to, from, saved) {
     if (saved) return saved;
     if (to.hash === "#tools") return { el: "#tools" };
+    // Only the hero selector switches in place. Shelf and Spellbook links still scroll to it.
+    if (to !== from && from.name === "home" && to.name === "home" && history.state?.switchPlate) {
+      return false;
+    }
     if (to.path !== from.path || to.name === "home") return { top: 0 };
   },
   routes: [
