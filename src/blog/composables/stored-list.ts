@@ -28,13 +28,12 @@ export function createStoredList<T>(key: string, { decode, slugOf, insert }: Lis
     }
   }
 
-  function refresh() {
-    let current = read();
-    if (!current) return false;
+  function refresh(saved = read()) {
+    if (!saved) return;
+    let current = saved;
     for (const [slug, value] of pending) current = apply(current, slug, value);
     entries.value = current;
     temporary.value = pending.size > 0;
-    return true;
   }
 
   function persist() {
@@ -49,18 +48,24 @@ export function createStoredList<T>(key: string, { decode, slugOf, insert }: Lis
   }
 
   function update(slug: string, change: (previous: T | undefined) => T | undefined) {
-    // Never write an old snapshot when we couldn't read the other tabs' changes.
-    const readable = refresh();
-    // A note can leave the visible history while its addition is still pending.
-    const previous = entries.value.find((entry) => slugOf(entry) === slug) ?? pending.get(slug);
+    const saved = read();
+    // Resolve the edit before pending additions can hide a saved note on the limited shelf.
+    const previous = pending.has(slug)
+      ? pending.get(slug)
+      : (saved ?? entries.value).find((entry) => slugOf(entry) === slug);
     const next = change(previous);
-    if (next !== previous) {
+    // When a read fails, even an apparently absent note may still need removal.
+    if (!saved || next !== previous) {
       // Reinsert so repeated progress updates retain their most recent order.
       pending.delete(slug);
       pending.set(slug, next);
-      entries.value = apply(entries.value, slug, next);
     }
-    if (readable && pending.size) persist();
+    if (!saved) {
+      entries.value = apply(entries.value, slug, next);
+      return;
+    }
+    refresh(saved);
+    if (pending.size) persist();
   }
 
   function clear() {

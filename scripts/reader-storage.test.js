@@ -174,6 +174,34 @@ test("removing a note beyond the three visible notes cancels its pending progres
   ]);
 });
 
+for (const method of ["setItem", "getItem"]) {
+  test(`removing a saved note hidden by pending progress survives ${method} failures`, (t) => {
+    const { remember, position, temporary } = useReadingHistory();
+    for (const slug of [first, second, third]) remember(slug, 0.5);
+    const failure = t.mock.method(localStorage, method, () => {
+      throw new Error("Storage unavailable");
+    });
+    remember(fourth, 0.4);
+    assert.equal(position(first), undefined);
+    assert.equal(temporary.value, true);
+
+    remember(first, 0);
+    remember(fourth, 1);
+    failure.mock.restore();
+    remember(third, 0.6);
+
+    assert.equal(temporary.value, false);
+    assert.equal(position(first), undefined);
+    assert.deepEqual(JSON.parse(storage.get("arcanaeum.reading")), [
+      { slug: third, fraction: 0.6 },
+      { slug: second, fraction: 0.5 },
+    ]);
+    const synced = t.mock.method(localStorage, "setItem");
+    remember(first, 0);
+    assert.equal(synced.mock.callCount(), 0);
+  });
+}
+
 test("a failed clear also drops unsaved progress beyond the three visible notes", (t) => {
   const { remember, clear, unfinished } = useReadingHistory();
   const key = "arcanaeum.reading";
