@@ -30,7 +30,7 @@ export const investigations: Investigation[] = [
     subject: "Syncthing",
     glyph:
       "M3 12A11 11 0 0 1 23 8L24 4M23 8L18 8M25 16A11 11 0 0 1 5 20L4 24M5 20H10M10 14L14 10L18 14L14 18Z",
-    title: "The two clocks of home",
+    title: "A compass for home",
     introduction:
       "My laptop kept looking for my home server on hotel Wi-Fi. I taught it to wait until I got home.",
     chapters: [

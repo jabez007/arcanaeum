@@ -68,7 +68,7 @@ const worlds = [
         ')'
       "
     />
-    <g v-if="item.id === 'syncthing'">
+    <g v-if="item.id === 'syncthing'" class="compasses">
       <g
         v-for="side in [-1, 1]"
         :key="side"
@@ -81,16 +81,34 @@ const worlds = [
         <circle r="93" :fill="'url(#' + id + '-metal)'" stroke="#ecc684" />
         <circle r="85" stroke-width="7" stroke-dasharray="1.5 5.2" stroke="#ecc684" />
         <circle r="76" :fill="'url(#' + id + '-glass)'" />
-        <ellipse rx="74" ry="30" transform="rotate(-35)" />
-        <ellipse rx="30" ry="74" transform="rotate(-35)" />
-        <g :class="side === 1 ? 'hand left' : 'hand'">
-          <path d="M0-69L5 3L0 22L-5 3Z" fill="#ecc684" stroke="#ecc684" />
+        <g stroke="#8ec4ca" stroke-width="1" opacity=".65">
+          <circle r="39" stroke-dasharray="1 4" />
+          <path d="M0-51L9-9L51 0L9 9L0 51L-9 9L-51 0L-9-9Z" />
+          <path d="M-33-33L0-9L33-33L9 0L33 33L0 9L-33 33L-9 0Z" />
+        </g>
+        <g
+          fill="#f5dbab"
+          stroke="none"
+          text-anchor="middle"
+          font-family="Georgia, serif"
+          font-size="19"
+        >
+          <text class="north" y="-54">N</text>
+          <text x="62" y="7">E</text>
+          <text y="69">S</text>
+          <text x="-62" y="7">W</text>
+        </g>
+        <g class="needle" :class="{ eastern: side === 1 }" stroke="#ffda94">
+          <path d="M0-51L9 0H-9Z" fill="#ecc684" />
+          <path d="M-9 0L0 42L9 0Z" fill="#473957" />
+          <path d="M0-51V0H9ZM0 0V42L-9 0Z" fill="#fff2cc" opacity=".55" stroke="none" />
           <circle r="7" fill="#0b0d20" />
+          <circle r="2.5" fill="#ecc684" stroke="none" />
         </g>
       </g>
       <g class="signal" stroke="#72efdc" stroke-width="2.5">
         <path
-          d="M-118 -60Q0-175 109-55M93-56L109-55L105-72M118 60Q0 175 -109 55M-93 56L-109 55L-105 72"
+          d="M-118-60Q-39-151 54-110M37-108L54-110L45-125M118 60Q39 151-54 110M-37 108L-54 110L-45 125"
         />
       </g>
       <path d="M0 -32L22 0L0 32L-22 0Z" fill="#181938" stroke="#ecc684" />
@@ -191,7 +209,6 @@ const worlds = [
   </svg>
 </template>
 <style scoped>
-.hand,
 .door,
 .signal,
 .world {
@@ -199,14 +216,25 @@ const worlds = [
     transform 0.7s ease-in-out,
     opacity 0.5s;
 }
-.hand {
+.needle {
   transform: rotate(-60deg);
+  transition: transform 0.7s ease-in-out;
 }
-.left {
-  transform: rotate(123deg);
+.needle.eastern {
+  transform: rotate(52deg);
 }
-.active .hand {
-  transform: rotate(30deg);
+.active .needle {
+  transform: rotate(0deg);
+  transition: transform 1s linear(0, 0.22 15%, 0.82 35%, 1.09 52%, 0.97 72%, 1.01 88%, 1);
+}
+.north {
+  transition: fill 0.2s;
+}
+.active .north {
+  fill: #72efdc;
+}
+.active .compasses .signal {
+  transition-delay: 1s;
 }
 .signal {
   opacity: 0.24;
