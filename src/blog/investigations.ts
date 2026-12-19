@@ -94,6 +94,33 @@ export const investigations: Investigation[] = [
       reset: "Close the gateway",
     },
   },
+  {
+    id: "reeve",
+    subject: "Minecraft",
+    glyph:
+      "M14 4V8M12 3A2 2 0 1 0 16 3A2 2 0 1 0 12 3M8 8H20Q24 8 24 12V19Q24 23 20 23H8Q4 23 4 19V12Q4 8 8 8M10 14V17M18 14V17M1 14V18M27 14V18",
+    title: "Reeve and the oak door",
+    introduction: "I asked Reeve, my Minecraft bot, to harvest wheat. He got as far as the door.",
+    chapters: [
+      { number: "I", slug: "minecraft-bot-vs-wooden-door", label: "Get Reeve through the door" },
+      {
+        number: "II",
+        slug: "llm-companion-who-is-driving",
+        label: "Let Reeve pick a chore",
+      },
+      {
+        number: "III",
+        slug: "letting-codex-playtest-my-minecraft-bot",
+        label: "Playtest Reeve with Codex",
+      },
+    ],
+    experiment: {
+      action: "Send Reeve to the wheat field",
+      result:
+        "The navigator holds the door open until Reeve clears the threshold, then closes it behind him.",
+      reset: "Bring Reeve back inside",
+    },
+  },
 ];
 
 export function investigationFor(slug: string) {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useId } from "vue";
+import ReevePlate from "./ReevePlate.vue";
 import type { Investigation } from "@/blog/investigations";
 defineProps<{ item: Investigation; active?: boolean }>();
 const id = useId();
@@ -156,6 +157,7 @@ const worlds = [
         <use :href="'#' + id + '-star'" y="34" />
       </g>
     </g>
+    <ReevePlate v-else-if="item.id === 'reeve'" :active="active" />
     <g v-else>
       <path
         d="M-118 124V-19Q-118-114 0-174Q118-114 118-19V124Z"
