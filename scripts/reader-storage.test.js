@@ -24,7 +24,7 @@ const { useReadingHistory } = await server.ssrLoadModule(
   "/src/blog/composables/use-reading-history.ts",
 );
 const { getAllPosts } = await server.ssrLoadModule("/src/blog/utils/blog-loader.ts");
-const [first, second, third] = getAllPosts().map((post) => post.slug);
+const [first, second, third, fourth] = getAllPosts().map((post) => post.slug);
 
 test.beforeEach(() => {
   storage.clear();
@@ -151,6 +151,27 @@ test("retrying a removal preserves progress saved by another tab", (t) => {
   assert.deepEqual(JSON.parse(storage.get(key) ?? "[]"), [other]);
   assert.equal(position(second), 0.4);
   assert.equal(temporary.value, false);
+});
+
+test("removing a note beyond the three visible notes cancels its pending progress", (t) => {
+  const { remember, position, temporary } = useReadingHistory();
+  const write = t.mock.method(localStorage, "setItem", () => {
+    throw new Error("Storage unavailable");
+  });
+  for (const slug of [first, second, third, fourth]) remember(slug, 0.5);
+  assert.equal(position(first), undefined);
+  assert.equal(temporary.value, true);
+
+  remember(first, 0);
+  remember(fourth, 1);
+  write.mock.restore();
+  remember(third, 0.6);
+
+  assert.equal(temporary.value, false);
+  assert.deepEqual(JSON.parse(storage.get("arcanaeum.reading")), [
+    { slug: third, fraction: 0.6 },
+    { slug: second, fraction: 0.5 },
+  ]);
 });
 
 test("a failed clear also drops unsaved progress beyond the three visible notes", (t) => {
