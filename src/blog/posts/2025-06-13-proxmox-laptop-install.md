@@ -8,8 +8,7 @@ tags:
   - virtualization
   - tutorial
   - selfhosted
-excerpt: |
-  This post chronicles my **complete installation journey**, including the BIOS rabbit holes I fell into, the partitioning decisions that actually matter, and the **networking mistake that nearly drove me to throw the laptop out the window** (spoiler: I figured it out, and you won't make the same error).
+excerpt: Follow a $150 laptop from the BIOS screen to a working Proxmox installation.
 featured: true
 draft: false
 ---

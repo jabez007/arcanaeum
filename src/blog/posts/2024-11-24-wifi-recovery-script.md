@@ -13,8 +13,7 @@ tags:
   - self-healing
   - ssh
   - scripting
-excerpt: |
-  There's nothing more annoying than trying to SSH into a homelab server only to find it's dropped off the network. Here is a simple script to handle those annoying WiFi disconnects automatically.
+excerpt: Have a Bash script reconnect your server when its Wi-Fi drops and takes your SSH session with it.
 featured: false
 draft: false
 ---

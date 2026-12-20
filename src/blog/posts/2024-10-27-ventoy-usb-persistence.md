@@ -10,10 +10,7 @@ tags:
   - persistence
   - tutorial
   - multi-boot
-excerpt: |
-  Stop asking a 15-year-old laptop to run Windows 10.
-  With a cheap USB drive and a few specific Linux distros, 
-  you can turn e-waste back into a functional, fast machine.
+excerpt: Boot several Linux distributions from one Ventoy drive and keep your files between sessions.
 featured: true
 draft: false
 ---

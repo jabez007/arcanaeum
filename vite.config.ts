@@ -53,7 +53,7 @@ export default defineConfig(({ mode }) => {
           name: "Archons' Arcanaeum",
           short_name: "Arcanaeum",
           description:
-            "The unofficial repository for the Archons of the Spire (part of Last Hope LARP)",
+            "An illustrated archive of homelab experiments, developer tools and field notes by jabez007.",
           theme_color: "#2d1b69",
           background_color: "#0a0a23",
           display: "standalone",

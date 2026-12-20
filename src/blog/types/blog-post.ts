@@ -9,5 +9,5 @@ export interface BlogPostMetadata {
 
 export interface BlogPost extends BlogPostMetadata {
   content: string;
-  rawContent: string;
+  sections: { id: string; title: string }[];
 }

@@ -1,334 +1,92 @@
-<template>
-  <section class="about-container">
-    <div class="parallax-bg" aria-hidden="true"></div>
-
-    <div class="content">
-      <h1>The Arcane Origins of Jabez007</h1>
-      <blockquote>
-        "All we have to decide is what to do with the code that is given us."
-        <br />
-        <cite style="display: block; text-align: right; margin-top: 0.5rem"
-          >– a totally real Gandalf quote (probably)</cite
-        >
-      </blockquote>
-
-      <p>
-        In the far reaches of cyberspace, where forgotten APIs whisper through deprecated endpoints
-        and servers flicker like dying stars, one software sorcerer emerged — cloaked in sarcasm,
-        armed with enchanted source scrolls, and sustained by black-code rituals brewed beside the
-        terminal's glow.
-      </p>
-
-      <p>
-        I’m <strong>Jimmy</strong>, but across the code-realms I’m known as
-        <strong>jabez007</strong> — Backend Architect, conjurer of cloud logic, and summoner of
-        RESTful spirits. My usual spellbook includes <code>TypeScript</code>, <code>Node.js</code>,
-        <code>Python</code>, <code>Go</code>, <code>.NET</code>, <code>Vue</code>,
-        <code>Docker</code>, <code>Kubernetes</code>, and <code>Terraform</code>.
-      </p>
-
-      <h2>Domains of Mastery</h2>
-      <ul>
-        <li>
-          <strong>Backend Alchemy:</strong> Architecting resilient, observable APIs and services in
-          Go, Python, C#, and TypeScript—integrating systems that were never meant to speak.
-        </li>
-        <li>
-          <strong>Cloud & DevOps Rituals:</strong> Summoning infrastructure from the ether with
-          Terraform, Docker, and Kubernetes, bound by CI/CD runes in GitHub Actions.
-        </li>
-        <li>
-          <strong>Automated Familiars:</strong> Researching and developing modular AI agent systems
-          and developer tooling to automate the mundane and conquer tech entropy.
-        </li>
-        <li>
-          <strong>Cyber Warding:</strong> Applying ethical hacking and reconnaissance techniques to
-          harden infrastructure and protect the sanctum against the dark arts.
-        </li>
-        <li>
-          <strong>Frontend Incantations:</strong> Crafting practical Vue interfaces that make
-          complex backend systems usable by actual humans.
-        </li>
-        <li>
-          <strong>Terminal Sorcery:</strong> Navigating the ether efficiently via Neovim, tmux, and
-          decoupled git worktrees.
-        </li>
-      </ul>
-
-      <h2>Guild Leadership & Mentorship</h2>
-      <p>
-        While I still enjoy delving deep into the code-mines, my journey has evolved into guiding
-        parties of developers. I prioritize technical mentorship and architectural strategy,
-        crafting onboarding grimoires to pass knowledge to apprentice developers and ensuring our
-        collective codebase remains resilient and free of curses.
-      </p>
-
-      <h2>Alignment: Chaotic Helpful</h2>
-      <p>
-        I’m realistic enough to know every system has skeletons in the repo, sarcastic enough to
-        name them properly, and helpful enough to document the exorcism afterward. Like Gandalf, but
-        with fewer fireworks and more <code>git rebase</code>.
-      </p>
-
-      <h2>A Lore-Rich Past</h2>
-      <p>
-        Through countless quests across enterprise realms, I’ve woven secure integrations with the
-        arcane vaults of banking platforms, stabilized Kubernetes nodes within enchanted cloud
-        forests, and maintained the dusty tomes of legacy .NET systems.
-      </p>
-      <p>
-        Whether deciphering the cryptic glyphs of undocumented APIs or exorcising haunted
-        containers, I do not merely survive the chaos — I catalog its runes. When I solve a problem,
-        I leave behind more than code: I leave documentation, templates, and scripts so the next
-        poor soul has a map through the dungeon.
-      </p>
-
-      <h2>The Path Forward</h2>
-      <p>
-        I build meaningful tools, fight tech entropy, and make software systems less cursed than I
-        found them — all while keeping the sarcasm compiler at full throttle.
-      </p>
-
-      <h2>Need a Spell Cast?</h2>
-      <p>
-        Looking for someone who can design backend systems, untangle integrations, automate
-        deployments, or grumble productively about vendor lock-in? I may be your wizard.
-      </p>
-
-      <div class="contact-links">
-        <a href="https://github.com/jabez007" target="_blank" rel="noopener noreferrer"
-          >🧙‍♂️ GitHub</a
-        >
-        <a
-          href="https://linkedin.com/in/crafted-by-mccann"
-          target="_blank"
-          rel="noopener noreferrer"
-          >🦉 LinkedIn</a
-        >
-        <a
-          href="https://discord.com/users/308182638425014273"
-          target="_blank"
-          rel="noopener noreferrer"
-          >🔮 Discord</a
-        >
-        <a href="https://www.npmjs.com/~jabez007" target="_blank" rel="noopener noreferrer"
-          >📦 npm</a
-        >
-        <a href="https://pypi.org/user/jabez007/" target="_blank" rel="noopener noreferrer"
-          >🐍 PyPI</a
-        >
-      </div>
-      <br />
-      <PromptInjectionCanary />
-      <div class="back-home">
-        <router-link to="/" class="home-button" aria-label="Return to Sanctum">
-          <svg
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="nav-arrow"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <line x1="19" y1="12" x2="5" y2="12"></line>
-            <polyline points="12 19 5 12 12 5"></polyline>
-          </svg>
-          Return to Sanctum
-        </router-link>
-      </div>
-    </div>
-  </section>
-</template>
-
 <script setup lang="ts">
 import PromptInjectionCanary from "@/components/PromptInjectionCanary.vue";
+import ArcaneIcon from "@/components/icons/ArcaneIcon.vue";
 </script>
+<template>
+  <section class="about">
+    <ArcaneIcon name="magus" :size="68" aria-hidden="true" />
+    <h1>I'm Jimmy, better known as jabez007.</h1>
+    <p>
+      I build backend systems, automate things that annoy me, and occasionally turn perfectly
+      functional laptops into temperamental servers.
+    </p>
+    <p>This is where I <RouterLink to="/blog">document the results</RouterLink>.</p>
+    <h2>Alignment: Chaotic Helpful</h2>
+    <p>
+      I'm realistic enough to know every system has skeletons in the repo, sarcastic enough to name
+      them properly, and helpful enough to document the exorcism afterward. Like Gandalf, but with
+      fewer fireworks and more <code>git rebase</code>.
+    </p>
+    <h2>Behind the Vice Magus</h2>
+    <p>
+      I'm a backend architect. I've worked on banking integrations, kept Kubernetes clusters
+      running, and maintained legacy .NET systems. These days I also mentor developers and help
+      teams decide how their systems fit together.
+    </p>
+    <p>
+      You'll usually find me in Neovim and tmux, working in Go, TypeScript, Python, or C#. My
+      current interests include developer tools, modular AI agents, and seeing how much life I can
+      squeeze out of <RouterLink to="/blog/proxmox-laptop-install">a $150 laptop</RouterLink>.
+    </p>
+    <h2>Find me elsewhere</h2>
+    <div class="contact-links">
+      <a href="https://github.com/jabez007" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://linkedin.com/in/crafted-by-mccann" target="_blank" rel="noopener noreferrer"
+        >LinkedIn</a
+      >
+      <a
+        href="https://discord.com/users/308182638425014273"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Discord</a
+      >
+      <a href="https://www.npmjs.com/~jabez007" target="_blank" rel="noopener noreferrer">npm</a>
+      <a href="https://pypi.org/user/jabez007/" target="_blank" rel="noopener noreferrer">PyPI</a>
+    </div>
 
+    <PromptInjectionCanary />
+  </section>
+</template>
 <style scoped>
-.about-container {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: clamp(1.25rem, 3vw, 2rem);
-  width: min(900px, calc(100% - 2rem));
-  margin: 2rem auto;
-  background-color: #1a1a1a;
-  color: #e0e0e0;
-  border-radius: 16px;
-  box-shadow: 0 0 20px rgba(100, 255, 218, 0.2);
-  backdrop-filter: blur(10px);
-  overflow: hidden;
-}
-
-.parallax-bg {
-  position: absolute;
-  top: -50%;
-  left: 0;
-  width: 100%;
-  height: 150%;
-  background-image:
-    radial-gradient(circle at 20% 80%, rgba(100, 255, 218, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(128, 203, 196, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 40% 40%, rgba(100, 255, 218, 0.05) 0%, transparent 50%),
-    linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 50%, #0f0f0f 100%);
-  background-size:
-    100% 100%,
-    100% 100%,
-    100% 100%,
-    100% 100%;
-  z-index: -1;
-}
-
-/* Add some floating particles effect */
-.parallax-bg::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image:
-    radial-gradient(3px 3px at 19% 31%, rgba(100, 255, 218, 0.3), transparent),
-    radial-gradient(3px 3px at 41% 71%, rgba(128, 203, 196, 0.2), transparent),
-    radial-gradient(2px 2px at 61% 17%, rgba(100, 255, 218, 0.4), transparent),
-    radial-gradient(2px 2px at 79% 83%, rgba(128, 203, 196, 0.3), transparent),
-    radial-gradient(3px 3px at 11% 61%, rgba(100, 255, 218, 0.2), transparent);
-  background-size:
-    200px 200px,
-    300px 300px,
-    150px 150px,
-    250px 250px,
-    180px 180px;
-}
-
-.content {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  position: relative;
-  z-index: 10;
-}
-
-.avatar img {
-  width: 128px;
-  height: 128px;
-  image-rendering: pixelated;
-  border-radius: 8px;
-  margin-bottom: 1rem;
-}
-
-.content h1 {
-  font-family: var(--arcanaeum-font-display);
-  font-weight: 400;
-  font-size: 2rem;
-  margin-bottom: 0.5rem;
-  color: #64ffda;
-  text-align: center;
-}
-
-.content blockquote {
-  width: 75%;
-  margin: 2rem auto 3rem;
-  font-style: italic;
-  color: #a0a0a0;
-  border-left: 4px solid #64ffda;
-  padding-left: 1rem;
-}
-
-.content h2 {
-  font-family: var(--arcanaeum-font-display);
-  font-weight: 400;
-  font-size: 1.5rem;
-  margin-top: 1.5rem;
-  color: #80cbc4;
-}
-
-.content ul {
-  margin-left: 2rem;
-}
-
-.content p,
-.content li {
-  font-family: var(--arcanaeum-font-body);
-  font-size: 1rem;
+.about {
+  width: min(88%, 710px);
+  margin: clamp(2rem, 6vw, 5rem) auto;
+  font-size: clamp(1.05rem, 2vw, 1.18rem);
   line-height: 1.8;
+  color: var(--arcanaeum-muted);
 }
-
-.content p {
-  margin-top: 0.75rem;
+.about svg {
+  float: right;
+  margin: 0 0 1rem 1rem;
+  color: var(--arcanaeum-brass);
 }
-
-.content li + li {
-  margin-top: 0.5rem;
+h1 {
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  letter-spacing: -0.045em;
+  line-height: 1.14;
+  color: var(--arcanaeum-text);
+  overflow-wrap: anywhere;
 }
-
-.content strong {
-  font-weight: 600;
-}
-
+p,
 .contact-links {
-  margin-top: 2rem;
+  margin-top: 1rem;
+}
+h2 {
+  font: clamp(1.3rem, 3vw, 1.65rem) var(--arcanaeum-font-display);
+  color: var(--arcanaeum-brass);
+  margin-top: 2.5rem;
+}
+a {
+  color: var(--arcanaeum-mint);
+  padding: 0;
+}
+a:hover {
+  background: none;
+  text-decoration: underline;
+}
+.contact-links {
   display: flex;
-  gap: 1rem;
   flex-wrap: wrap;
-  justify-content: space-evenly;
-}
-
-.contact-links a {
-  background: #64ffda20;
-  padding: 0.5rem 1rem;
-  border-radius: 8px;
-  color: #64ffda;
-  text-decoration: none;
-  transition: background 0.2s ease;
-}
-
-.contact-links a:hover {
-  background: #64ffda40;
-}
-
-.back-home {
-  margin-top: 1.5rem;
-  display: flex;
-  justify-content: end;
-}
-
-.home-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1.25rem;
-  margin-right: 4rem;
-  background: #64ffda30;
-  border-radius: 8px;
-  color: #64ffda;
-  text-decoration: none;
-  transition: background 0.2s ease;
-  line-height: 1;
-}
-
-.home-button:hover,
-.home-button:focus-visible {
-  background: #64ffda60;
-}
-
-.home-button:focus-visible {
-  outline: 2px solid var(--arcanaeum-mint);
-  outline-offset: 4px;
-}
-
-@media (max-width: 600px) {
-  .content blockquote {
-    width: 100%;
-  }
-
-  .home-button {
-    margin-right: 0;
-  }
+  gap: 0.75rem 1.5rem;
 }
 </style>

@@ -1,15 +1,17 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Uncial+Antiqua&display=swap");
+@import "./fonts.css";
 @import "./scrollbar.css";
 
 :root {
   --arcanaeum-font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --arcanaeum-font-display: "Uncial Antiqua", Georgia, serif;
   --arcanaeum-font-mono: "JetBrains Mono", Consolas, monospace;
-  --arcanaeum-ink: #0a0a23;
+  --arcanaeum-ink: #0b0d20;
   --arcanaeum-violet: #bb86fc;
-  --arcanaeum-mint: #64ffda;
-  --arcanaeum-text: #e2e8f0;
-  --arcanaeum-muted: #cbd5e1;
+  --arcanaeum-mint: #72efdc;
+  --arcanaeum-text: #f6f3ed;
+  --arcanaeum-muted: #c2c5df;
+  --arcanaeum-brass: #ecc684;
+  --archive-rule: #bfbde336;
 }
 
 * {
@@ -30,8 +32,10 @@ body {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  color: #fff;
-  background: linear-gradient(135deg, #0a0a23 0%, #1a1a3e 50%, #2d1b69 100%);
+  color: var(--arcanaeum-text);
+  background:
+    radial-gradient(ellipse at 75% 34%, #272650 0, transparent 48%) fixed,
+    var(--arcanaeum-ink);
   transition:
     color 0.5s,
     background 0.5s,
@@ -71,7 +75,7 @@ h4 {
 
 /* Only apply focus styles to elements NOT inside the cryptotron-container */
 :focus-visible:not(.cryptotron-container *):not(.cryptotron-container) {
-  outline: 2px solid #64ffda;
+  outline: 2px solid #72efdc;
   outline-offset: 4px;
   box-shadow: 0 0 15px rgba(100, 255, 218, 0.5);
 }

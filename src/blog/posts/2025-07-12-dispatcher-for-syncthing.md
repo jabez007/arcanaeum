@@ -10,9 +10,7 @@ tags:
   - wifi-security
   - bash-scripting
   - network-dispatcher
-excerpt: |
-  Stop wasting battery on pointless sync attempts.
-  Learn how to automatically start SyncThing only on trusted networks using NetworkManager scripts with MAC address verification and multi-network support—perfect for local-only setups and travel laptops.
+excerpt: Use NetworkManager to start Syncthing when you join a trusted network and stop it when you leave.
 featured: false
 draft: false
 ---
