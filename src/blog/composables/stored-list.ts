@@ -10,6 +10,8 @@ type ListOptions<T> = {
 export function createStoredList<T>(key: string, { decode, slugOf, insert }: ListOptions<T>) {
   const entries = shallowRef<T[]>([]);
   const temporary = ref(false);
+  // Pending edits can push saved notes off the shelf. Keep the full confirmed list for retries.
+  let lastSaved: T[] = [];
   // Keep the intended value per post. An absent value means removal, even on retry.
   const pending = new Map<string, T | undefined>();
 
@@ -22,24 +24,25 @@ export function createStoredList<T>(key: string, { decode, slugOf, insert }: Lis
   function read() {
     try {
       const saved: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
-      return Array.isArray(saved) ? decode(saved) : [];
+      lastSaved = Array.isArray(saved) ? decode(saved) : [];
+      return true;
     } catch {
-      temporary.value = true;
+      return false;
     }
   }
 
-  function refresh(saved = read()) {
-    if (!saved) return;
-    let current = saved;
+  function refresh(readable = read()) {
+    let current = lastSaved;
     for (const [slug, value] of pending) current = apply(current, slug, value);
     entries.value = current;
-    temporary.value = pending.size > 0;
+    temporary.value = !readable || pending.size > 0;
   }
 
   function persist() {
     try {
       if (entries.value.length) localStorage.setItem(key, JSON.stringify(entries.value));
       else localStorage.removeItem(key);
+      lastSaved = entries.value;
       pending.clear();
       temporary.value = false;
     } catch {
@@ -48,37 +51,32 @@ export function createStoredList<T>(key: string, { decode, slugOf, insert }: Lis
   }
 
   function update(slug: string, change: (previous: T | undefined) => T | undefined) {
-    const saved = read();
-    // Resolve the edit before pending additions can hide a saved note on the limited shelf.
+    const readable = read();
     const previous = pending.has(slug)
       ? pending.get(slug)
-      : (saved ?? entries.value).find((entry) => slugOf(entry) === slug);
+      : lastSaved.find((entry) => slugOf(entry) === slug);
     const next = change(previous);
     // When a read fails, even an apparently absent note may still need removal.
-    if (!saved || next !== previous) {
+    if (!readable || next !== previous) {
       // Reinsert so repeated progress updates retain their most recent order.
       pending.delete(slug);
       pending.set(slug, next);
     }
-    if (!saved) {
-      entries.value = apply(entries.value, slug, next);
-      return;
-    }
-    refresh(saved);
-    if (pending.size) persist();
+    refresh(readable);
+    if (readable && pending.size) persist();
   }
 
   function clear() {
-    const saved = read();
+    const readable = read();
     // Discard pending additions, including any pushed off the limited history shelf.
-    if (saved) {
+    if (readable) {
       pending.clear();
     } else {
       for (const slug of pending.keys()) pending.set(slug, undefined);
     }
-    for (const entry of saved ?? entries.value) pending.set(slugOf(entry), undefined);
-    entries.value = [];
-    if (saved) persist();
+    for (const entry of lastSaved) pending.set(slugOf(entry), undefined);
+    refresh(readable);
+    if (readable) persist();
   }
 
   function onStorage(event: StorageEvent) {

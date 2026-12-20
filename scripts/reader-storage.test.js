@@ -24,7 +24,7 @@ const { useReadingHistory } = await server.ssrLoadModule(
   "/src/blog/composables/use-reading-history.ts",
 );
 const { getAllPosts } = await server.ssrLoadModule("/src/blog/utils/blog-loader.ts");
-const [first, second, third, fourth] = getAllPosts().map((post) => post.slug);
+const [first, second, third, fourth, fifth] = getAllPosts().map((post) => post.slug);
 
 test.beforeEach(() => {
   storage.clear();
@@ -217,6 +217,51 @@ test("a failed clear also drops unsaved progress beyond the three visible notes"
   const afterRefresh = unfinished.value.length;
   clear();
   assert.equal(afterRefresh, 0);
+});
+
+test("clearing unreadable history also removes saved notes hidden by a failed write", (t) => {
+  const { remember, clear, unfinished, temporary } = useReadingHistory();
+  const key = "arcanaeum.reading";
+  for (const slug of [first, second, third]) remember(slug, 0.5);
+  const fail = () => {
+    throw new Error("Storage unavailable");
+  };
+  t.mock.method(localStorage, "setItem", fail, { times: 1 });
+  remember(fourth, 0.4);
+  assert.deepEqual(
+    unfinished.value.map((note) => note.slug),
+    [fourth, third, second],
+  );
+
+  t.mock.method(localStorage, "getItem", fail, { times: 1 });
+  clear();
+  assert.equal(temporary.value, true);
+  assert.equal(unfinished.value.length, 0);
+  window.dispatchEvent(Object.assign(new Event("storage"), { key }));
+  assert.equal(unfinished.value.length, 0);
+
+  const other = { slug: fifth, fraction: 0.3 };
+  storage.set(key, JSON.stringify([other, { slug: first, fraction: 0.5 }]));
+  remember(fourth, 0.6);
+  assert.deepEqual(JSON.parse(storage.get(key)), [{ slug: fourth, fraction: 0.6 }, other]);
+  assert.equal(temporary.value, false);
+});
+
+test("canceling progress while reads fail reveals the last saved note it displaced", (t) => {
+  const { remember, position, temporary } = useReadingHistory();
+  for (const slug of [first, second, third]) remember(slug, 0.5);
+  const read = t.mock.method(localStorage, "getItem", () => {
+    throw new Error("Storage unavailable");
+  });
+  remember(fourth, 0.4);
+  assert.equal(position(first), undefined);
+  remember(fourth, 1);
+  assert.equal(position(first), 0.5);
+  assert.equal(position(third), 0.5);
+  assert.equal(temporary.value, true);
+  read.mock.restore();
+  remember(second, 0.6);
+  assert.equal(temporary.value, false);
 });
 
 test("an unreadable list defers writes until the pending edit can be merged", (t) => {
