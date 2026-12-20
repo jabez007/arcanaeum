@@ -1,0 +1,1 @@
+import{q as n,C as o,j as i}from"./workspace-BcS2xu0s-L0X7EAYL.js";function u(r){if(!Number.isInteger(r.shift))throw new Error("Key value must be an integer");return n(e=>{const t=o(e);return String.fromCharCode(i(e.charCodeAt(0)-t+r.shift,26)+t)})}export{u as a};

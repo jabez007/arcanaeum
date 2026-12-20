@@ -1,0 +1,1 @@
+function s(e){if(!Number.isInteger(e.rails)||e.rails<2)throw new Error("Rails must be an integer greater than or equal to 2");const{rails:t}=e;return n=>{if(n.length<=t)return n;const i=Array.from({length:t},()=>[]);let r=0,a=1;for(const o of n)i[r].push(o),r+=a,(r===0||r===t-1)&&(a*=-1);return i.map(o=>o.join("")).join("")}}export{s as i};

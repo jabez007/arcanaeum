@@ -3,7 +3,7 @@
   <channel>
     <title>Commits &amp; Conjurations</title>
     <link>https://archonsarcanaeum.xyz/#/blog</link>
-    <description>Crafting code, weaving algorithms, and brewing solutions in the realm of technology</description>
+    <description>Field notes from the homelab of jabez007</description>
     <language>en-us</language>
     <lastBuildDate>Sun, 15 Nov 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://archonsarcanaeum.xyz/rss.xml" rel="self" type="application/rss+xml" />
@@ -236,9 +236,7 @@ force local resolution without leaking my external DNS traffic.
       <link>https://archonsarcanaeum.xyz/#/blog/dispatcher-for-syncthing</link>
       <guid>https://archonsarcanaeum.xyz/#/blog/dispatcher-for-syncthing</guid>
       <pubDate>Sat, 12 Jul 2025 00:00:00 GMT</pubDate>
-      <description>Stop wasting battery on pointless sync attempts.
-Learn how to automatically start SyncThing only on trusted networks using NetworkManager scripts with MAC address verification and multi-network support—perfect for local-only setups and travel laptops.
-</description>
+      <description>Use NetworkManager to start Syncthing when you join a trusted network and stop it when you leave.</description>
       <author>jabez007</author>
       <category>syncthing</category>
       <category>linux</category>
@@ -290,9 +288,7 @@ Learn how to grab an Ubuntu template and spin up your first container in minutes
       <link>https://archonsarcanaeum.xyz/#/blog/laptop-lid-interlude</link>
       <guid>https://archonsarcanaeum.xyz/#/blog/laptop-lid-interlude</guid>
       <pubDate>Mon, 16 Jun 2025 00:00:00 GMT</pubDate>
-      <description>So you&apos;ve got Proxmox humming along on your repurposed laptop — WiFi configured, VMs ready to spin up, and everything looking great.
-Then you close the lid to tuck it away in its new home as a headless server, and... _poof_ 💤
-</description>
+      <description>Tell systemd to keep your virtual machines running when you close the laptop lid.</description>
       <author>jabez007</author>
       <category>proxmox</category>
       <category>homelab</category>
@@ -321,10 +317,7 @@ This is a common issue on server systems where wpa_supplicant and dhclient aren&
       <link>https://archonsarcanaeum.xyz/#/blog/proxmox-wifi-saga</link>
       <guid>https://archonsarcanaeum.xyz/#/blog/proxmox-wifi-saga</guid>
       <pubDate>Sat, 14 Jun 2025 00:00:00 GMT</pubDate>
-      <description>Picture this: You&apos;ve just installed Proxmox VE on an old laptop, ready to dive into virtualization glory.
-You boot up, eager to start pulling container images and VM ISOs.
-Then reality hits—your &quot;server&quot; has no Ethernet port, and Proxmox looks at Wi-Fi like it&apos;s some alien technology from the future.
-</description>
+      <description>Get a Proxmox host online with USB tethering and Wi-Fi when the laptop has no Ethernet port.</description>
       <author>jabez007</author>
       <category>proxmox</category>
       <category>wifi-setup</category>
@@ -342,8 +335,7 @@ Then reality hits—your &quot;server&quot; has no Ethernet port, and Proxmox lo
       <link>https://archonsarcanaeum.xyz/#/blog/proxmox-laptop-install</link>
       <guid>https://archonsarcanaeum.xyz/#/blog/proxmox-laptop-install</guid>
       <pubDate>Fri, 13 Jun 2025 00:00:00 GMT</pubDate>
-      <description>This post chronicles my **complete installation journey**, including the BIOS rabbit holes I fell into, the partitioning decisions that actually matter, and the **networking mistake that nearly drove me to throw the laptop out the window** (spoiler: I figured it out, and you won&apos;t make the same error).
-</description>
+      <description>Follow a $150 laptop from the BIOS screen to a working Proxmox installation.</description>
       <author>jabez007</author>
       <category>proxmox</category>
       <category>homelab</category>
@@ -356,8 +348,7 @@ Then reality hits—your &quot;server&quot; has no Ethernet port, and Proxmox lo
       <link>https://archonsarcanaeum.xyz/#/blog/wifi-recovery-script</link>
       <guid>https://archonsarcanaeum.xyz/#/blog/wifi-recovery-script</guid>
       <pubDate>Sun, 24 Nov 2024 00:00:00 GMT</pubDate>
-      <description>There&apos;s nothing more annoying than trying to SSH into a homelab server only to find it&apos;s dropped off the network. Here is a simple script to handle those annoying WiFi disconnects automatically.
-</description>
+      <description>Have a Bash script reconnect your server when its Wi-Fi drops and takes your SSH session with it.</description>
       <author>jabez007</author>
       <category>homelab</category>
       <category>bash</category>
@@ -375,9 +366,7 @@ Then reality hits—your &quot;server&quot; has no Ethernet port, and Proxmox lo
       <link>https://archonsarcanaeum.xyz/#/blog/ssh-server-setup</link>
       <guid>https://archonsarcanaeum.xyz/#/blog/ssh-server-setup</guid>
       <pubDate>Sun, 10 Nov 2024 00:00:00 GMT</pubDate>
-      <description>Don&apos;t throw away that old laptop just yet. It might not be your daily driver anymore,
-but it&apos;s a perfect candidate for a secure, SSH-accessible Linux box for your homelab.
-</description>
+      <description>Turn a spare laptop into an SSH server you can reach from the rest of your home network.</description>
       <author>jabez007</author>
       <category>homelab</category>
       <category>ssh</category>
@@ -396,10 +385,7 @@ but it&apos;s a perfect candidate for a secure, SSH-accessible Linux box for you
       <link>https://archonsarcanaeum.xyz/#/blog/ventoy-usb-persistence</link>
       <guid>https://archonsarcanaeum.xyz/#/blog/ventoy-usb-persistence</guid>
       <pubDate>Sun, 27 Oct 2024 00:00:00 GMT</pubDate>
-      <description>Stop asking a 15-year-old laptop to run Windows 10.
-With a cheap USB drive and a few specific Linux distros, 
-you can turn e-waste back into a functional, fast machine.
-</description>
+      <description>Boot several Linux distributions from one Ventoy drive and keep your files between sessions.</description>
       <author>jabez007</author>
       <category>ventoy</category>
       <category>linux</category>
