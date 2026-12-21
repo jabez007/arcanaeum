@@ -5,6 +5,7 @@ import InstrumentPlate from "@/components/InstrumentPlate.vue";
 import SubjectGlyph from "@/components/SubjectGlyph.vue";
 import AppCard from "@/components/AppCard.vue";
 import LaptopPlate from "@/components/LaptopPlate.vue";
+import PlateLights from "@/components/PlateLights.vue";
 import PromptInjectionCanary from "@/components/PromptInjectionCanary.vue";
 import ArchiveShelf from "@/components/ArchiveShelf.vue";
 import { investigations, featuredInvestigation } from "@/blog/investigations";
@@ -69,10 +70,11 @@ watch(item, () => {
           </RouterLink>
         </nav>
       </div>
-      <div class="instrument" :key="item.id">
+      <div class="instrument">
         <LaptopPlate v-if="item.id === 'proxmox'" :active="active" interactive />
         <button
           v-else-if="item.experiment"
+          :key="item.id"
           type="button"
           :aria-pressed="activated"
           @click="activated = !activated"
@@ -80,6 +82,7 @@ watch(item, () => {
           <InstrumentPlate :item="item" :active="activated" />
           <span>{{ activated ? item.experiment.reset : item.experiment.action }}</span>
         </button>
+        <PlateLights />
         <p role="status">{{ activated ? item.experiment?.result : "" }}</p>
       </div>
     </section>
@@ -113,6 +116,7 @@ watch(item, () => {
   margin: auto;
 }
 .aurora .feature {
+  --plate-brightness: 1.35;
   position: relative;
   isolation: isolate;
 }
@@ -150,7 +154,7 @@ watch(item, () => {
 }
 .overview > :is(.intro, ol):not([inert]),
 h1 span,
-.instrument {
+.instrument > :is(svg, button) {
   animation: reveal 180ms ease-out;
 }
 @keyframes reveal {
@@ -188,7 +192,14 @@ h1 span,
   border-color: currentColor;
 }
 .instrument {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
   text-align: center;
+}
+/* Keep the lights behind the drawing and clear of the experiment result. */
+.instrument > :not(p) {
+  grid-area: 1 / 1;
 }
 .instrument button {
   display: block;
@@ -227,6 +238,7 @@ h1 span,
 .instrument p {
   color: var(--arcanaeum-muted);
   min-height: 3lh;
+  width: 100%;
   max-width: 460px;
   margin: 3rem auto 0;
   font-size: 0.94rem;
@@ -331,6 +343,20 @@ li span {
     font-size: 15px;
     gap: 10px;
     padding: 9px 0;
+  }
+}
+@media (max-width: 26rem) and (prefers-reduced-motion: no-preference) {
+  /* Leave room for the pause control beside the caption, even when it wraps. */
+  .instrument button span {
+    left: 0;
+    right: 3rem;
+    transform: none;
+    max-width: calc(100% - 3rem);
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+  .instrument p {
+    margin-top: 4.5rem;
   }
 }
 @media (max-width: 380px) {
