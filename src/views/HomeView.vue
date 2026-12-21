@@ -345,6 +345,20 @@ li span {
     padding: 9px 0;
   }
 }
+@media (max-width: 26rem) and (prefers-reduced-motion: no-preference) {
+  /* Leave room for the pause control beside the caption, even when it wraps. */
+  .instrument button span {
+    left: 0;
+    right: 3rem;
+    transform: none;
+    max-width: calc(100% - 3rem);
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+  .instrument p {
+    margin-top: 4.5rem;
+  }
+}
 @media (max-width: 380px) {
   .plates {
     display: grid;

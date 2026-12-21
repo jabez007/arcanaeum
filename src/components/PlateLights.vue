@@ -141,9 +141,8 @@ span:nth-child(3n + 2) {
 }
 button {
   position: absolute;
-  z-index: 1;
   right: 0;
-  bottom: 0;
+  top: 100%;
   display: grid;
   place-items: center;
   width: 40px;
