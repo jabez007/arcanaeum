@@ -1,1 +1,0 @@
-import{q as g,C as n,j as p}from"./workspace-BcS2xu0s-L0X7EAYL.js";function C(c){return t=>{const e=`${c.primer}${t}`.replace(/[^A-Za-z]/g,"");let r=0;return g((h,i,u)=>{if(r>=e.length)throw new Error("Autokey length exceeded during encryption");const o=n(h),a=n(e.charAt(r)),d=String.fromCharCode(p(u.charCodeAt(i)-o+(e.charCodeAt(r)-a),26)+o);return r+=1,d})(t)}}export{C as i};
