@@ -184,6 +184,8 @@ esac
 
 The wait loop in `do_stop` is what makes `restart` safe. Without it, the new `daemon` finds the old PID lock still held, exits, and reports success anyway, which leaves Alloy stopped.
 
+`--output=daemon.info` sends Alloy's output to syslog, which on this laptop means `/var/log/syslog`.
+
 The script doesn't read `/etc/default/alloy`, where the package's own wrapper gets `CONFIG_FILE` and `CUSTOM_ARGS`. Its `alloy run` arguments match the wrapper's defaults, but anything Grafana's docs tell you to set in that file, like `--server.http.listen-addr`, won't take effect here.
 
 With its LSB header, `update-rc.d` adds the boot links, and `service` handles the rest:
