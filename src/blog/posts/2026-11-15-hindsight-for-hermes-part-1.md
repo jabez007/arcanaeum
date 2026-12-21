@@ -35,7 +35,7 @@ This is part 1, which gets Hindsight installed and running. Part 2 connects Herm
 
 ## The Hindsight laptop and `molty`
 
-Hindsight and PostgreSQL live on a second laptop running MX Linux, which is Debian 12 with SysV init. I gave `molty` an account there, set up the same way as on my dev laptop for [shared project work](#/blog/shared-project-directory-two-linux-users): a regular user, deliberately outside sudoers. Hermes logs in as `molty` with an SSH key.
+Hindsight and PostgreSQL live on a second laptop running MX Linux, which is Debian 12 with SysVinit. I gave `molty` an account there, set up the same way as on my dev laptop for [shared project work](#/blog/shared-project-directory-two-linux-users): a regular user, deliberately outside sudoers. Hermes logs in as `molty` with an SSH key.
 
 ## A generic installer, then a specific one
 
@@ -47,7 +47,7 @@ This isn't a generic box, though. I had Codex, running on the Hindsight laptop i
 # No Docker, systemd, transcript imports, Codex credential reuse, or model calls.
 ```
 
-There's no systemd because this laptop uses SysV init, and Supervisor keeps Hindsight running. No transcripts get imported, because I only want agents saving notes on purpose. Hindsight gets its own ChatGPT sign-in for `gpt-6-luna` and never touches Codex's credentials. Setup never calls the model. Embeddings and reranking run locally with ONNX.
+There's no systemd because this laptop uses SysVinit, and Supervisor keeps Hindsight running. No transcripts get imported, because I only want agents saving notes on purpose. Hindsight gets its own ChatGPT sign-in for `gpt-6-luna` and never touches Codex's credentials. Setup never calls the model. Embeddings and reranking run locally with ONNX.
 
 The final installer is pinned to this laptop. It checks `/etc/machine-id` and refuses to run anywhere else. Hindsight runs as its own `hindsight` account, listens only on `127.0.0.1:8888`, and reaches PostgreSQL over a Unix socket.
 
