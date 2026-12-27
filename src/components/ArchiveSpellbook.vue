@@ -2,10 +2,12 @@
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { getAllPosts } from "@/blog/utils/blog-loader";
+import { usePardon } from "@/conungeon/use-pardon";
 
 const dialog = ref<HTMLDialogElement>();
 const query = ref("");
 const route = useRoute();
+const { passage, speak } = usePardon();
 const shortcutLabel = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
 const destinations = [
   { title: "Home", to: "/" },
@@ -16,6 +18,9 @@ const destinations = [
   { title: "Tools", to: "/#tools" },
   { title: "CryptoTron", to: "/cryptotron" },
   { title: "Heur Aegis DEX", to: "/heur-aegis-dex" },
+  { title: "The Conungeon", to: "/conungeon" },
+  { title: "Seven Channels", to: "/conungeon/channels" },
+  { title: "Fifteen Stones", to: "/conungeon/stones" },
   ...getAllPosts().map(({ slug, frontmatter }) => ({
     title: frontmatter.title,
     to: "/blog/" + slug,
@@ -27,6 +32,8 @@ const matches = computed(() => {
   if (term === "lodestar") {
     return [{ title: "✧ Follow the missing star", to: "/?plate=wifi&sky=midnight" }];
   }
+  const secret = passage(term);
+  if (secret) return [secret];
   return destinations.filter(
     (item) =>
       item.title.toLowerCase().includes(term) ||
@@ -36,6 +43,10 @@ const matches = computed(() => {
 function destination(path: string) {
   const inArchive = route.name === "BlogList" || route.name === "BlogPost";
   return inArchive && path.startsWith("/blog/") ? { path, query: route.query } : path;
+}
+function choose() {
+  speak(query.value);
+  dialog.value?.close();
 }
 function open() {
   query.value = "";
@@ -110,7 +121,7 @@ onUnmounted(() => window.removeEventListener("keydown", shortcut));
           v-for="item in matches"
           :key="item.to"
           :to="destination(item.to)"
-          @click="dialog?.close()"
+          @click="choose"
           >{{ item.title }}</RouterLink
         >
         <p v-if="!matches.length" role="status">

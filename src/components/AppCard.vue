@@ -4,7 +4,7 @@ import { RouterLink, type RouteLocationRaw } from "vue-router";
 defineProps<{
   title: string;
   description: string;
-  icon: "cipher" | "pepper" | "aegis";
+  icon: "cipher" | "pepper" | "aegis" | "gaol";
   to: RouteLocationRaw;
 }>();
 </script>

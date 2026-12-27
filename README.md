@@ -32,6 +32,19 @@ npm run dev
 npm run build
 ```
 
+### Run the Tests
+
+```sh
+npm test
+```
+
+The browser tests check the Conungeon's hidden notes and keyboard paths. Install the browsers once, then run them against a production build:
+
+```sh
+npx playwright install chromium firefox
+npm run test:browser
+```
+
 ### Lint with [ESLint](https://eslint.org/)
 
 ```sh
