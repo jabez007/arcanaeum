@@ -90,6 +90,20 @@ function startOver() {
       <li v-if="shown > 2">
         Right-click <b>Lift your hand</b> and choose Inspect. Your browser highlights the button's
         HTML. Double-click the word <code>disabled</code>, delete it and press <kbd>Enter</kbd>.
+        <p>
+          To use only the keyboard, press <kbd>F12</kbd> and open the Elements tab, or Inspector in
+          Firefox. Press <kbd>Ctrl</kbd> <kbd>F</kbd>, or <kbd>⌘</kbd> <kbd>F</kbd> on a Mac. Search
+          for <code>button[disabled]</code> and press <kbd>Enter</kbd>.
+        </p>
+        <p>
+          In Chrome or Edge, press <kbd>Shift</kbd> <kbd>Tab</kbd>, then <kbd>Enter</kbd> twice.
+          Press <kbd>Tab</kbd> until you reach <code>disabled</code>.
+        </p>
+        <p>
+          In Firefox, press <kbd>Tab</kbd> until you reach the HTML, then <kbd>Enter</kbd>. Press
+          <kbd>Tab</kbd> until you reach <code>disabled</code>, then <kbd>Enter</kbd> to edit it.
+        </p>
+        <p>In either one, press <kbd>Delete</kbd>, then <kbd>Enter</kbd>.</p>
       </li>
       <li v-if="shown > 3">
         Drain the tablet and rest your hand on North. Take both channels to West and back, then both
@@ -100,6 +114,9 @@ function startOver() {
   </ConungeonCell>
 </template>
 <style scoped>
+li p {
+  margin-top: 0.5rem;
+}
 .controls {
   display: grid;
   grid-template-columns: repeat(2, max-content);

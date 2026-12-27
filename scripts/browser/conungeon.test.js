@@ -22,7 +22,7 @@ const decoy = /watchword for this cell is changeling/;
 const trueName = /true name is Grimalkin/;
 
 for (const engine of [chromium, firefox]) {
-  test(`hidden notes in ${engine.name()}`, async (t) => {
+  test(`the Conungeon in ${engine.name()}`, async (t) => {
     const browser = await engine.launch();
     t.after(() => browser.close());
 
@@ -128,13 +128,58 @@ for (const engine of [chromium, firefox]) {
 
     await t.test("a screen reader can reach the true name after the last hint", async () => {
       const page = await visit("/conungeon/familiar");
+      await page.getByRole("button", { name: /hint/ }).focus();
       for (let hint = 0; hint < 4; hint += 1) {
         assert.doesNotMatch(await page.locator("body").ariaSnapshot(), trueName);
-        await page.getByRole("button", { name: /hint/ }).click();
+        await page.keyboard.press("Enter");
+        await page.locator(".hints li").nth(hint).waitFor();
       }
-      await page.getByText("Show the hidden note").focus();
+      // The last hint replaces the button. From there the note is one Tab away.
+      await page.locator(".hints li:last-child:focus").waitFor();
+      await page.keyboard.press("Tab");
       await page.keyboard.press("Enter");
       assert.match(await page.locator("details").ariaSnapshot(), trueName);
+    });
+
+    await t.test("a watchword left behind is still there after a trip to the stars", async () => {
+      const page = await visit("/conungeon");
+      await page.evaluate(() => {
+        for (const card of window.conungeon.cards) card.upright = true;
+      });
+      await page.locator(".outcome").getByRole("link", { name: "Constellation" }).click();
+      await page.getByRole("link", { name: "Your star for Three of Cups" }).click();
+      await page.getByText("Choose two cards to turn.").waitFor();
+      const word = await page.locator(".story strong").textContent();
+      assert.deepEqual(await saved(page), ["cups"]);
+      await say(page, word);
+      await page.getByRole("heading", { name: "This pardon is sealed" }).waitFor();
+      assert.deepEqual(await saved(page), ["cups", "cups seal"]);
+      await open(page, "/conungeon");
+      assert.equal(await page.locator(".story strong").count(), 0);
+    });
+
+    await t.test("the search in the Seven Channels hint finds only the locked button", async () => {
+      const page = await visit("/conungeon/channels");
+      for (let hint = 0; hint < 3; hint += 1) {
+        await page.getByRole("button", { name: /hint/ }).click();
+      }
+      const search = await page.locator(".hints code", { hasText: "button[" }).textContent();
+      assert.deepEqual(await page.locator(search).allInnerTexts(), ["Lift your hand"]);
+    });
+
+    await t.test("Fifteen Stones says where the gap is after every change", async () => {
+      const page = await visit("/conungeon/stones");
+      const status = page.locator(".outcome");
+      const says = (text) => status.getByText(text).waitFor();
+      await says("The gap is in row 4, column 4.");
+      await page.getByRole("button", { name: "Stone 14," }).press("Enter");
+      await says("The gap is in row 4, column 3.");
+      await page.getByRole("button", { name: "Stone 1," }).press("Enter");
+      await says(
+        "Stone 1 is boxed in. Slide one that touches the gap. The gap is in row 4, column 3.",
+      );
+      await page.getByRole("button", { name: "Put the stones back" }).press("Enter");
+      await says("The gap is in row 4, column 4.");
     });
 
     await t.test("a cell stops lying to visitors who have its star", async () => {

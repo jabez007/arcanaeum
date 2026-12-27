@@ -21,6 +21,14 @@ const listed = computed(() =>
 );
 // Cups and channels reset on each visit, but a visitor who has the star needs no more guarding.
 const guarded = computed(() => !bonus.value && !stars.value.includes(props.lock));
+// Cups and channels lock again on each visit, so keep offering the word until it has been used.
+const unspoken = computed(
+  () =>
+    !props.freed &&
+    stars.value.includes(props.lock) &&
+    !broken.value.some((lock) => lock === props.lock) &&
+    !bonus.value,
+);
 // A cell can already be open when the page loads, because the stones remember their order.
 watch(
   () => props.freed,
@@ -41,6 +49,10 @@ watch(
     <section class="story">
       <h1>{{ title }}</h1>
       <slot name="story" />
+      <p v-if="unspoken" class="aside">
+        You've opened this door before. Its watchword is <strong>{{ cell.watchword }}</strong
+        >. Say it in the Spellbook, at the top of the page, to break a seal on your pardon.
+      </p>
       <p v-if="pardoned" class="aside">
         You've already been let out once.
         <RouterLink to="/conungeon/pardon">Read your pardon</RouterLink>
@@ -146,6 +158,7 @@ h1 {
   font: 1.6rem var(--arcanaeum-font-display);
   color: var(--arcanaeum-brass);
 }
+.aside strong,
 .outcome :deep(strong) {
   /* Visitors type this, and the display font's g is hard to recognize. */
   font: 1.1em var(--arcanaeum-font-mono);

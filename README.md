@@ -38,7 +38,7 @@ npm run build
 npm test
 ```
 
-The browser tests check that the Conungeon's hidden notes stay hidden. Install the browsers once, then run them against a production build:
+The browser tests check the Conungeon's hidden notes and keyboard paths. Install the browsers once, then run them against a production build:
 
 ```sh
 npx playwright install chromium firefox

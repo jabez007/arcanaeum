@@ -1,15 +1,26 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { nextTick, ref } from "vue";
 
-defineProps<{ count: number }>();
+const props = defineProps<{ count: number }>();
 const shown = ref(0);
+const list = ref<HTMLOListElement>();
+
+async function ask() {
+  shown.value += 1;
+  if (shown.value < props.count) return;
+  // The button goes away with the last hint. Move focus there so keyboard users keep their place.
+  await nextTick();
+  const last = list.value?.lastElementChild as HTMLElement | null | undefined;
+  last?.setAttribute("tabindex", "-1");
+  last?.focus();
+}
 </script>
 <template>
   <section class="hints" aria-label="Hints">
-    <ol v-if="shown" aria-live="polite">
+    <ol v-if="shown" ref="list" aria-live="polite">
       <slot :shown="shown" />
     </ol>
-    <button v-if="shown < count" type="button" @click="shown += 1">
+    <button v-if="shown < count" type="button" @click="ask">
       {{ shown ? "Ask for another hint" : "Ask the cartographer for a hint" }}
     </button>
   </section>

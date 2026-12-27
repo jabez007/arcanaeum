@@ -15,7 +15,10 @@ const status = computed(() => {
   if (!remembered.value) {
     return "Your browser won't let the tablet remember anything, so this lock can't open. Allow this site to save data, then reload.";
   }
-  return note.value || `${misplaced(board.value)} stones are out of place.`;
+  const gap = board.value.indexOf(0);
+  // Screen reader users would otherwise have to work out the gap from the other 15 positions.
+  const place = `The gap is in row ${Math.floor(gap / 4) + 1}, column ${(gap % 4) + 1}.`;
+  return `${note.value || `${misplaced(board.value)} stones are out of place.`} ${place}`;
 });
 
 function set(next: Board) {
