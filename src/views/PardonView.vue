@@ -2,9 +2,9 @@
 import CipheredLetter from "@/components/CipheredLetter.vue";
 import WaxSeal from "@/components/WaxSeal.vue";
 import { pardon } from "@/conungeon/letter";
-import { cells, usePardon } from "@/conungeon/use-pardon";
+import { cells, familiar, usePardon } from "@/conungeon/use-pardon";
 
-const { broken, unsealed, pardoned, temporary, decipher } = usePardon();
+const { stars, broken, unsealed, pardoned, temporary, decipher } = usePardon();
 </script>
 <template>
   <article v-if="pardoned" class="pardon">
@@ -65,6 +65,10 @@ const { broken, unsealed, pardoned, temporary, decipher } = usePardon();
         >Your pardon is saved in this browser. To claim it in another one, say the watchwords in the
         Spellbook there and decipher the letter again.</small
       >
+    </p>
+    <p v-if="!stars.includes(familiar.lock)" class="next">
+      One cell is left, and your pardon doesn't depend on it. It is about AI assistants.
+      <RouterLink :to="familiar.path">Meet the familiar</RouterLink>
     </p>
   </article>
   <article v-else-if="unsealed" class="pardon">

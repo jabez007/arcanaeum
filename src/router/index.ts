@@ -61,6 +61,13 @@ const router = createRouter({
       component: () => import("../views/FifteenStonesView.vue"),
     },
     {
+      // The false watchword leads here, and so does the pardon.
+      path: "/conungeon/familiar",
+      name: "familiar",
+      meta: { title: "The Familiar's Cell" },
+      component: () => import("../views/FamiliarView.vue"),
+    },
+    {
       // Nothing links here until a visitor says a watchword in the Spellbook.
       path: "/conungeon/pardon",
       name: "pardon",

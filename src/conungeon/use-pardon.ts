@@ -19,11 +19,27 @@ export const cells = [
     watchword: "woolsey",
   },
 ] as const;
-export type Lock = (typeof cells)[number]["lock"];
+/** The bonus cell earns a star, but it has no seal on the pardon. */
+export const familiar = {
+  lock: "familiar",
+  name: "The Familiar",
+  path: "/conungeon/familiar",
+  // Grimalkin is the witch's cat in Macbeth.
+  watchword: "grimalkin",
+} as const;
+export const everyCell = [...cells, familiar];
+export type Lock = (typeof everyCell)[number]["lock"];
+
+/** The false watchword hidden in the other cells. In Irish folklore a changeling replaces a child. */
+export const decoy = "changeling";
 
 /** A cell's name marks its star. The other marks are broken seals and the deciphered pardon. */
-type Mark = Lock | `${Lock} seal` | "pardon";
-const marks: Mark[] = [...cells.flatMap(({ lock }): Mark[] => [lock, `${lock} seal`]), "pardon"];
+type Mark = Lock | `${(typeof cells)[number]["lock"]} seal` | "pardon";
+const marks: Mark[] = [
+  ...cells.flatMap(({ lock }): Mark[] => [lock, `${lock} seal`]),
+  familiar.lock,
+  "pardon",
+];
 
 const {
   entries: earned,
@@ -36,23 +52,32 @@ const {
 });
 const earn = (mark: Mark) => update(mark, () => mark);
 
-const locks = cells.map((cell) => cell.lock);
-const stars = computed(() => locks.filter((lock) => earned.value.includes(lock)));
-const broken = computed(() => locks.filter((lock) => earned.value.includes(`${lock} seal`)));
+const stars = computed(() =>
+  everyCell.map((cell) => cell.lock).filter((lock) => earned.value.includes(lock)),
+);
+const broken = computed(() =>
+  cells.map((cell) => cell.lock).filter((lock) => earned.value.includes(`${lock} seal`)),
+);
 const unsealed = computed(() => broken.value.length === cells.length);
 const pardoned = computed(() => earned.value.includes("pardon"));
 
-function cellFor(phrase: string) {
-  const spoken = phrase.trim().toLowerCase();
-  return cells.find((cell) => cell.watchword === spoken);
+const normalize = (phrase: string) => phrase.trim().toLowerCase();
+const cellFor = (phrase: string) => everyCell.find((cell) => cell.watchword === normalize(phrase));
+
+/** Where the Spellbook leads for a secret word, or undefined for an ordinary search. */
+function passage(phrase: string) {
+  if (normalize(phrase) === decoy) return { title: "✧ Follow your familiar", to: familiar.path };
+  const cell = cellFor(phrase);
+  if (cell === familiar) return { title: "✧ Name the familiar", to: familiar.path };
+  return cell && { title: "✧ Break a seal on your pardon", to: "/conungeon/pardon" };
 }
 
-/** Break a seal. The watchword also proves the puzzle was solved, perhaps in another browser. */
+/** The watchword also proves the puzzle was solved, perhaps in another browser. */
 function speak(phrase: string) {
-  const lock = cellFor(phrase)?.lock;
-  if (!lock) return;
-  earn(lock);
-  earn(`${lock} seal`);
+  const cell = cellFor(phrase);
+  if (!cell) return;
+  earn(cell.lock);
+  if (cell.lock !== familiar.lock) earn(`${cell.lock} seal`);
 }
 
 export function usePardon() {
@@ -62,7 +87,7 @@ export function usePardon() {
     unsealed,
     pardoned,
     temporary,
-    isWatchword: (phrase: string) => !!cellFor(phrase),
+    passage,
     solve: (lock: Lock) => earn(lock),
     speak,
     decipher: () => earn("pardon"),

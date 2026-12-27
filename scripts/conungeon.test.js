@@ -18,7 +18,9 @@ Object.defineProperty(globalThis, "localStorage", {
     removeItem: (key) => storage.delete(key),
   },
 });
-const { cells, usePardon } = await server.ssrLoadModule("/src/conungeon/use-pardon.ts");
+const { cells, decoy, familiar, usePardon } = await server.ssrLoadModule(
+  "/src/conungeon/use-pardon.ts",
+);
 const { key, sealed, pardon, read } = await server.ssrLoadModule("/src/conungeon/letter.ts");
 const { deal, turnPair, allUpright } = await server.ssrLoadModule("/src/conungeon/cups.ts");
 
@@ -240,12 +242,34 @@ test("all three watchwords open the letter, and only deciphering it pardons", ()
 
 test("ordinary Spellbook searches never break a seal", () => {
   reload();
-  const { stars, broken, isWatchword, speak } = usePardon();
+  const { stars, broken, passage, speak } = usePardon();
   for (const phrase of ["", "cups", "constructor", "linux", "lodestar", key]) {
-    assert.equal(isWatchword(phrase), false);
+    assert.equal(passage(phrase), undefined);
     speak(phrase);
   }
   assert.deepEqual([...stars.value, ...broken.value], []);
+});
+
+test("the false watchword leads to the familiar and earns nothing", () => {
+  reload();
+  const { stars, broken, passage, speak } = usePardon();
+  assert.equal(passage(` ${decoy.toUpperCase()} `).to, familiar.path);
+  speak(decoy);
+  assert.deepEqual([...stars.value, ...broken.value], []);
+  assert.equal(passage(cells[0].watchword).to, "/conungeon/pardon");
+});
+
+test("naming the familiar earns a star and does not count toward the pardon", () => {
+  reload();
+  const { stars, broken, unsealed, passage, speak } = usePardon();
+  assert.equal(passage(familiar.watchword).to, familiar.path);
+  speak(familiar.watchword);
+  speak(cells[0].watchword);
+  speak(cells[1].watchword);
+  assert.deepEqual(stars.value, ["cups", "channels", "familiar"]);
+  assert.deepEqual(broken.value, ["cups", "channels"]);
+  assert.equal(unsealed.value, false);
+  assert.equal(key.includes(familiar.watchword), false);
 });
 
 test("saved progress returns after a reload and unknown marks are ignored", () => {

@@ -7,7 +7,7 @@ import { usePardon } from "@/conungeon/use-pardon";
 const dialog = ref<HTMLDialogElement>();
 const query = ref("");
 const route = useRoute();
-const { isWatchword, speak } = usePardon();
+const { passage, speak } = usePardon();
 const shortcutLabel = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
 const destinations = [
   { title: "Home", to: "/" },
@@ -32,9 +32,8 @@ const matches = computed(() => {
   if (term === "lodestar") {
     return [{ title: "✧ Follow the missing star", to: "/?plate=wifi&sky=midnight" }];
   }
-  if (isWatchword(term)) {
-    return [{ title: "✧ Break a seal on your pardon", to: "/conungeon/pardon" }];
-  }
+  const secret = passage(term);
+  if (secret) return [secret];
   return destinations.filter(
     (item) =>
       item.title.toLowerCase().includes(term) ||

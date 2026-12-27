@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { BlogPostMetadata } from "@/blog/types";
-import { cells, usePardon } from "@/conungeon/use-pardon";
+import { everyCell, usePardon } from "@/conungeon/use-pardon";
 
 const props = defineProps<{ posts: BlogPostMetadata[] }>();
 const { stars: solved } = usePardon();
@@ -11,8 +11,9 @@ const earned = {
   cups: { left: "50%", top: "64%" },
   channels: { left: "50%", top: "36%" },
   stones: { left: "63%", top: "50%" },
+  familiar: { left: "37%", top: "50%" },
 };
-const own = computed(() => cells.filter((cell) => solved.value.includes(cell.lock)));
+const own = computed(() => everyCell.filter((cell) => solved.value.includes(cell.lock)));
 const route = useRoute();
 const router = useRouter();
 function select(star: string) {
