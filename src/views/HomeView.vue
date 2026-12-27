@@ -306,19 +306,22 @@ li span {
   place-items: center;
 }
 #tools {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  justify-items: start;
   padding: 30px 0 40px;
   border-top: 1px solid var(--archive-rule);
-  gap: 22px;
+  gap: 22px 12px;
 }
-@media (max-width: 1150px) {
+/* Each breakpoint keeps the longest tool name on one line. */
+@media (max-width: 1263px) {
   #tools {
-    display: grid;
-    grid-template-columns: repeat(2, max-content);
-    justify-items: start;
-    justify-content: space-evenly;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  #tools {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 850px) {
@@ -340,6 +343,10 @@ li span {
     margin: 12px auto 0;
     width: min(390px, 90%);
   }
+  .overview ol,
+  .plates {
+    max-width: none;
+  }
   .plates {
     margin-top: 0.8rem;
   }
@@ -349,14 +356,38 @@ li span {
   .instrument p {
     min-height: 4lh;
   }
-  #tools {
-    grid-template-columns: auto;
-    justify-content: start;
-  }
   li a {
     font-size: 15px;
     gap: 10px;
     padding: 9px 0;
+  }
+}
+@media (min-width: 680px) and (max-width: 850px) {
+  .feature {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+  /* Lift the text into the outer grid so the picker can span below the drawing. */
+  .overview {
+    display: contents;
+  }
+  .byline {
+    grid-area: 1 / 1;
+  }
+  h1 {
+    grid-area: 2 / 1;
+    font-size: 2.5rem;
+  }
+  .plates {
+    grid-area: 5 / 1 / 6 / 3;
+  }
+  .instrument {
+    grid-area: 1 / 2 / 5 / 3;
+    align-self: center;
+    width: 100%;
+    margin: 0;
   }
 }
 @media (max-width: 26rem) and (prefers-reduced-motion: no-preference) {
