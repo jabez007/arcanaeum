@@ -42,6 +42,12 @@ const router = createRouter({
       meta: { embedded: true, title: "Heur Aegis DEX" },
       component: () => import("../views/HeurAegisDexApp.vue"),
     },
+    {
+      path: "/conungeon",
+      name: "conungeon",
+      meta: { title: "The Conungeon" },
+      component: () => import("../views/ConungeonView.vue"),
+    },
     ...blogRoutes,
   ],
 });

@@ -105,6 +105,12 @@ watch(item, () => {
         description="My wife’s kitchen adventures"
         to="https://theforgottenpepper.com"
       />
+      <AppCard
+        title="The Conungeon"
+        icon="gaol"
+        description="Escape an unfair puzzle"
+        :to="{ name: 'conungeon' }"
+      />
     </nav>
     <ArchiveShelf />
   </div>
@@ -307,6 +313,14 @@ li span {
   border-top: 1px solid var(--archive-rule);
   gap: 22px;
 }
+@media (max-width: 1150px) {
+  #tools {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-items: start;
+    justify-content: space-evenly;
+  }
+}
 @media (max-width: 850px) {
   .feature {
     display: flex;
@@ -336,8 +350,8 @@ li span {
     min-height: 4lh;
   }
   #tools {
-    flex-direction: column;
-    align-items: start;
+    grid-template-columns: auto;
+    justify-content: start;
   }
   li a {
     font-size: 15px;
