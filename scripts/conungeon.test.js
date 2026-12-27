@@ -272,6 +272,20 @@ test("naming the familiar earns a star and does not count toward the pardon", ()
   assert.equal(key.includes(familiar.watchword), false);
 });
 
+test("a watchword is saved over invalid JSON, and saying it again repairs the save", () => {
+  reload();
+  reload("{");
+  const { broken, temporary, speak } = usePardon();
+  assert.equal(temporary.value, true);
+  for (let time = 0; time < 2; time++) {
+    speak(cells[0].watchword);
+    assert.deepEqual(broken.value, ["cups"]);
+    assert.deepEqual([...saved()].sort(), ["cups", "cups seal"]);
+    assert.equal(temporary.value, false);
+    storage.set("arcanaeum.conungeon", "{");
+  }
+});
+
 test("saved progress returns after a reload and unknown marks are ignored", () => {
   const { stars, broken, pardoned } = usePardon();
   reload('["cups", "stones seal", "pardon"]');
