@@ -2,10 +2,12 @@
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { getAllPosts } from "@/blog/utils/blog-loader";
+import { usePardon } from "@/conungeon/use-pardon";
 
 const dialog = ref<HTMLDialogElement>();
 const query = ref("");
 const route = useRoute();
+const { isWatchword, speak } = usePardon();
 const shortcutLabel = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
 const destinations = [
   { title: "Home", to: "/" },
@@ -28,6 +30,7 @@ const matches = computed(() => {
   if (term === "lodestar") {
     return [{ title: "✧ Follow the missing star", to: "/?plate=wifi&sky=midnight" }];
   }
+  if (isWatchword(term)) return [{ title: "✧ Accept your pardon", to: "/conungeon/pardon" }];
   return destinations.filter(
     (item) =>
       item.title.toLowerCase().includes(term) ||
@@ -37,6 +40,10 @@ const matches = computed(() => {
 function destination(path: string) {
   const inArchive = route.name === "BlogList" || route.name === "BlogPost";
   return inArchive && path.startsWith("/blog/") ? { path, query: route.query } : path;
+}
+function choose() {
+  speak(query.value);
+  dialog.value?.close();
 }
 function open() {
   query.value = "";
@@ -111,7 +118,7 @@ onUnmounted(() => window.removeEventListener("keydown", shortcut));
           v-for="item in matches"
           :key="item.to"
           :to="destination(item.to)"
-          @click="dialog?.close()"
+          @click="choose"
           >{{ item.title }}</RouterLink
         >
         <p v-if="!matches.length" role="status">

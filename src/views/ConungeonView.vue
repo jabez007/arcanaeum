@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import CupCard from "@/components/CupCard.vue";
 import { allUpright, deal, turnPair } from "@/conungeon/cups";
+import { usePardon } from "@/conungeon/use-pardon";
 
 declare global {
   interface Window {
@@ -27,6 +28,7 @@ const places = [
   },
 ];
 
+const { pardoned, watchwords } = usePardon();
 const cards = reactive(deal());
 const chosen = ref<number>();
 const turned = ref(false);
@@ -88,7 +90,13 @@ onUnmounted(() => {
         Every prisoner so far has called it impossible. The Archons only ask that you get out. They
         never said how.
       </p>
-      <p class="aside">You'll need a computer for this one. Phones don't carry the right tools.</p>
+      <p v-if="pardoned" class="aside">
+        You've already been let out once.
+        <RouterLink to="/conungeon/pardon">Read your pardon</RouterLink>
+      </p>
+      <p v-else class="aside">
+        You'll need a computer for this one. Phones don't carry the right tools.
+      </p>
     </section>
 
     <section class="table" aria-label="Three of Cups">
@@ -113,6 +121,10 @@ onUnmounted(() => {
           <p>
             You turned a card without asking the table. The rule was only ever in the table, and the
             cards were in your hands the whole time.
+          </p>
+          <p>
+            There's a watchword on the back of the last card: <strong>{{ watchwords.cups }}</strong
+            >. Open the Spellbook at the top of the page and say it.
           </p>
         </template>
         <p v-else>{{ status }}</p>
@@ -167,6 +179,14 @@ h1 {
 }
 .sentence .aside {
   font-size: 0.94rem;
+}
+.aside a {
+  color: var(--arcanaeum-mint);
+  padding: 0;
+}
+strong {
+  font: 1.25em var(--arcanaeum-font-display);
+  color: var(--arcanaeum-text);
 }
 .table ol {
   list-style: none;
