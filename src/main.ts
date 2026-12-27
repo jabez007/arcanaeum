@@ -16,8 +16,6 @@ app.use(CryptoTronPlugin, {
 
 app.use(HeurAegisDex);
 
-console.debug(router.getRoutes());
-
 configure({
   tagId: "G-6R9GYD8S4K",
   pageTracker: {
