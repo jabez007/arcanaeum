@@ -1,14 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import ConungeonCell from "@/components/ConungeonCell.vue";
 import CupCard from "@/components/CupCard.vue";
 import { allUpright, deal, turnPair } from "@/conungeon/cups";
-
-declare global {
-  interface Window {
-    conungeon?: { cards: ReturnType<typeof deal> };
-  }
-}
+import { useLedger } from "@/conungeon/use-ledger";
 
 const places = [
   {
@@ -61,19 +56,11 @@ watch(cards, () => {
 
 const reversedIndex = computed(() => cards.findIndex((card) => !card.upright));
 
-onMounted(() => {
-  // Production builds hide component state from the console, so hand the cards over on purpose.
-  window.conungeon = { cards };
-  console.log(
-    "%cYou found the gaoler's ledger.",
-    "font: 1.4em Georgia, serif; color: #b98a3c",
-    "\n\nThe cards on the table are in conungeon.cards. The table turns them in pairs.\nThis ledger does not have to.\n\nType commands here yourself. Never paste code you don't understand into a console.",
-  );
-  console.table(cards.map(({ name, upright }) => ({ card: `${name} of Cups`, upright })));
-});
-onUnmounted(() => {
-  delete window.conungeon;
-});
+useLedger(
+  { cards },
+  "The cards on the table are in conungeon.cards. The table turns them in pairs.\nThis ledger does not have to.",
+  cards.map(({ name, upright }) => ({ card: `${name} of Cups`, upright })),
+);
 </script>
 <template>
   <ConungeonCell

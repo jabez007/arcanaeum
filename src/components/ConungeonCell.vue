@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
+import ConungeonHints from "@/components/ConungeonHints.vue";
 import { cells, usePardon, type Lock } from "@/conungeon/use-pardon";
 
 const props = defineProps<{
@@ -12,7 +13,6 @@ const props = defineProps<{
 
 const { opened, pardoned } = usePardon();
 const cell = computed(() => cells.find(({ lock }) => lock === props.lock)!);
-const hintsShown = ref(0);
 </script>
 <template>
   <div class="cell">
@@ -48,14 +48,9 @@ const hintsShown = ref(0);
       </div>
     </section>
 
-    <section v-if="!freed" class="hints" aria-label="Hints">
-      <ol v-if="hintsShown" aria-live="polite">
-        <slot name="hints" :shown="hintsShown" />
-      </ol>
-      <button v-if="hintsShown < hintCount" type="button" @click="hintsShown += 1">
-        {{ hintsShown ? "Ask for another hint" : "Ask the cartographer for a hint" }}
-      </button>
-    </section>
+    <ConungeonHints v-if="!freed" v-slot="{ shown }" :count="hintCount">
+      <slot name="hints" :shown="shown" />
+    </ConungeonHints>
   </div>
 </template>
 <style scoped>
@@ -124,41 +119,6 @@ h1 {
 .outcome :deep(strong) {
   font: 1.25em var(--arcanaeum-font-display);
   color: var(--arcanaeum-text);
-}
-.hints ol {
-  padding-left: 1.3rem;
-  margin-bottom: 1rem;
-}
-.hints :deep(li) {
-  max-width: 33rem;
-  margin-bottom: 0.8rem;
-  overflow-wrap: anywhere;
-}
-.hints :deep(:is(kbd, code)) {
-  font: 0.9em var(--arcanaeum-font-mono);
-  color: var(--arcanaeum-text);
-}
-.hints :deep(.spell) {
-  display: block;
-  width: fit-content;
-  max-width: 100%;
-  margin-top: 0.5rem;
-  padding: 0.4rem 0.7rem;
-  border: 1px solid var(--archive-rule);
-  border-radius: 0.4rem;
-  color: var(--arcanaeum-mint);
-}
-.hints button {
-  font: inherit;
-  color: var(--arcanaeum-mint);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0.4rem 0;
-  border-bottom: 1px dotted;
-}
-.hints button:hover {
-  color: var(--arcanaeum-brass);
 }
 @media (max-width: 850px) {
   .cell {
