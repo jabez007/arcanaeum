@@ -32,7 +32,9 @@ const matches = computed(() => {
   if (term === "lodestar") {
     return [{ title: "✧ Follow the missing star", to: "/?plate=wifi&sky=midnight" }];
   }
-  if (isWatchword(term)) return [{ title: "✧ Accept your pardon", to: "/conungeon/pardon" }];
+  if (isWatchword(term)) {
+    return [{ title: "✧ Break a seal on your pardon", to: "/conungeon/pardon" }];
+  }
   return destinations.filter(
     (item) =>
       item.title.toLowerCase().includes(term) ||

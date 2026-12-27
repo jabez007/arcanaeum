@@ -19,6 +19,7 @@ Object.defineProperty(globalThis, "localStorage", {
   },
 });
 const { cells, usePardon } = await server.ssrLoadModule("/src/conungeon/use-pardon.ts");
+const { key, sealed, pardon, read } = await server.ssrLoadModule("/src/conungeon/letter.ts");
 const { deal, turnPair, allUpright } = await server.ssrLoadModule("/src/conungeon/cups.ts");
 
 const { carve, touch, follow, lift, allLit } = await server.ssrLoadModule(
@@ -200,34 +201,85 @@ function reload(saved) {
   window.dispatchEvent(Object.assign(new Event("storage"), { key: null }));
 }
 
-test("saying the watchword earns a pardon that is saved once in this browser", () => {
+function saved() {
+  return JSON.parse(storage.get("arcanaeum.conungeon") ?? "[]");
+}
+
+test("solving a puzzle earns its star but leaves the seal whole", () => {
   reload();
-  const { pardoned, opened, speak } = usePardon();
-  const [cups, channels] = cells;
-  assert.equal(pardoned.value, false);
-  speak(`  ${cups.watchword.toUpperCase()} `);
-  speak(cups.watchword);
-  assert.equal(pardoned.value, true);
-  assert.deepEqual(JSON.parse(storage.get("arcanaeum.conungeon")), ["cups"]);
-  speak(channels.watchword);
-  assert.deepEqual(opened.value, ["cups", "channels"]);
-  assert.deepEqual(JSON.parse(storage.get("arcanaeum.conungeon")), ["cups", "channels"]);
+  const { stars, broken, solve } = usePardon();
+  solve("channels");
+  solve("channels");
+  assert.deepEqual(stars.value, ["channels"]);
+  assert.deepEqual(broken.value, []);
+  assert.deepEqual(saved(), ["channels"]);
 });
 
-test("ordinary Spellbook searches never earn a pardon", () => {
+test("a watchword breaks one seal and brings its star, once", () => {
   reload();
-  const { pardoned, isWatchword, speak } = usePardon();
-  for (const phrase of ["", "cups", "constructor", "linux", "lodestar"]) {
+  const { stars, broken, speak } = usePardon();
+  speak(`  ${cells[0].watchword.toUpperCase()} `);
+  speak(cells[0].watchword);
+  assert.deepEqual(stars.value, ["cups"]);
+  assert.deepEqual(broken.value, ["cups"]);
+  assert.deepEqual(saved(), ["cups", "cups seal"]);
+});
+
+test("all three watchwords open the letter, and only deciphering it pardons", () => {
+  reload();
+  const { unsealed, pardoned, speak, decipher } = usePardon();
+  for (const { watchword } of cells.toReversed()) {
+    assert.equal(unsealed.value, false);
+    speak(watchword);
+  }
+  assert.equal(unsealed.value, true);
+  assert.equal(pardoned.value, false);
+  decipher();
+  assert.equal(pardoned.value, true);
+});
+
+test("ordinary Spellbook searches never break a seal", () => {
+  reload();
+  const { stars, broken, isWatchword, speak } = usePardon();
+  for (const phrase of ["", "cups", "constructor", "linux", "lodestar", key]) {
     assert.equal(isWatchword(phrase), false);
     speak(phrase);
   }
+  assert.deepEqual([...stars.value, ...broken.value], []);
+});
+
+test("saved progress returns after a reload and unknown marks are ignored", () => {
+  const { stars, broken, pardoned } = usePardon();
+  reload('["cups", "stones seal", "pardon"]');
+  assert.deepEqual(stars.value, ["cups"]);
+  assert.deepEqual(broken.value, ["stones"]);
+  assert.equal(pardoned.value, true);
+  reload('["constructor", "swords", "swords seal", 7]');
+  assert.deepEqual([...stars.value, ...broken.value], []);
   assert.equal(pardoned.value, false);
 });
 
-test("a saved pardon returns after a reload and unknown locks are ignored", () => {
-  const { pardoned } = usePardon();
-  reload('["cups"]');
-  assert.equal(pardoned.value, true);
-  reload('["constructor", "swords", 7]');
-  assert.equal(pardoned.value, false);
+test("the sealed letter shows only numbers, and the pardon only plain characters", () => {
+  assert.ok(sealed.every((number) => number > 126));
+  assert.match(pardon, /^The prisoner [ -~]+$/);
+  assert.deepEqual(read(sealed), sealed.map(String));
+});
+
+test("the spell in the last hint deciphers the letter, and running it twice does not", () => {
+  const conungeon = { letter: [...sealed], key: "oddling" + "leonhard" + "woolsey" };
+  const spell = () =>
+    conungeon.letter.map(
+      (number, i) => number - conungeon.key.charCodeAt(i % conungeon.key.length),
+    );
+  conungeon.letter = spell();
+  assert.equal(read(conungeon.letter).join(""), pardon);
+  conungeon.letter = spell();
+  assert.notEqual(read(conungeon.letter).join(""), pardon);
+});
+
+test("an answer counts as codes, characters or one string, and junk is not fatal", () => {
+  const codes = [...pardon].map((character) => character.charCodeAt(0));
+  for (const copy of [codes, [...pardon], pardon]) assert.equal(read(copy).join(""), pardon);
+  for (const junk of [undefined, null, 7, {}]) assert.deepEqual(read(junk), []);
+  assert.deepEqual(read([Number.NaN, -3, undefined, 65]), ["NaN", "-3", "undefined", "A"]);
 });

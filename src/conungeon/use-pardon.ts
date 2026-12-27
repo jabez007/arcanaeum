@@ -21,27 +21,50 @@ export const cells = [
 ] as const;
 export type Lock = (typeof cells)[number]["lock"];
 
+/** A cell's name marks its star. The other marks are broken seals and the deciphered pardon. */
+type Mark = Lock | `${Lock} seal` | "pardon";
+const marks: Mark[] = [...cells.flatMap(({ lock }): Mark[] => [lock, `${lock} seal`]), "pardon"];
+
 const {
-  entries: opened,
+  entries: earned,
   temporary,
   update,
-} = createStoredList<Lock>("arcanaeum.conungeon", {
-  decode: (saved) => cells.map((cell) => cell.lock).filter((lock) => saved.includes(lock)),
-  slugOf: (lock) => lock,
-  insert: (current, lock) => [...current, lock],
+} = createStoredList<Mark>("arcanaeum.conungeon", {
+  decode: (saved) => marks.filter((mark) => saved.includes(mark)),
+  slugOf: (mark) => mark,
+  insert: (current, mark) => [...current, mark],
 });
-const pardoned = computed(() => opened.value.length > 0);
+const earn = (mark: Mark) => update(mark, () => mark);
+
+const locks = cells.map((cell) => cell.lock);
+const stars = computed(() => locks.filter((lock) => earned.value.includes(lock)));
+const broken = computed(() => locks.filter((lock) => earned.value.includes(`${lock} seal`)));
+const unsealed = computed(() => broken.value.length === cells.length);
+const pardoned = computed(() => earned.value.includes("pardon"));
 
 function cellFor(phrase: string) {
   const spoken = phrase.trim().toLowerCase();
   return cells.find((cell) => cell.watchword === spoken);
 }
 
+/** Break a seal. The watchword also proves the puzzle was solved, perhaps in another browser. */
 function speak(phrase: string) {
   const lock = cellFor(phrase)?.lock;
-  if (lock) update(lock, () => lock);
+  if (!lock) return;
+  earn(lock);
+  earn(`${lock} seal`);
 }
 
 export function usePardon() {
-  return { opened, pardoned, temporary, isWatchword: (p: string) => !!cellFor(p), speak };
+  return {
+    stars,
+    broken,
+    unsealed,
+    pardoned,
+    temporary,
+    isWatchword: (phrase: string) => !!cellFor(phrase),
+    solve: (lock: Lock) => earn(lock),
+    speak,
+    decipher: () => earn("pardon"),
+  };
 }

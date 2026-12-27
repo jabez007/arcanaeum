@@ -26,6 +26,8 @@ ol :deep(li) {
 }
 ol :deep(:is(kbd, code)) {
   font: 0.9em var(--arcanaeum-font-mono);
+  /* Without this the font draws => as one arrow, which nobody can type. */
+  font-variant-ligatures: none;
   color: var(--arcanaeum-text);
 }
 ol :deep(.spell) {

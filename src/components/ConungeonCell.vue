@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import ConungeonHints from "@/components/ConungeonHints.vue";
 import { cells, usePardon, type Lock } from "@/conungeon/use-pardon";
 
@@ -11,14 +11,22 @@ const props = defineProps<{
   hintCount: number;
 }>();
 
-const { opened, pardoned } = usePardon();
+const { stars, broken, pardoned, solve } = usePardon();
 const cell = computed(() => cells.find(({ lock }) => lock === props.lock)!);
+// A cell can already be open when the page loads, because the stones remember their order.
+watch(
+  () => props.freed,
+  (freed) => {
+    if (freed) solve(props.lock);
+  },
+  { immediate: true },
+);
 </script>
 <template>
   <div class="cell">
     <nav aria-label="Conungeon cells">
       <RouterLink v-for="{ lock: id, name, path } in cells" :key="id" :to="path">
-        {{ name }}<span v-if="opened.includes(id)" role="img" aria-label="solved"> ✓</span>
+        {{ name }}<span v-if="stars.includes(id)" role="img" aria-label="solved"> ✓</span>
       </RouterLink>
     </nav>
     <section class="story">
@@ -27,6 +35,10 @@ const cell = computed(() => cells.find(({ lock }) => lock === props.lock)!);
       <p v-if="pardoned" class="aside">
         You've already been let out once.
         <RouterLink to="/conungeon/pardon">Read your pardon</RouterLink>
+      </p>
+      <p v-else-if="broken.length" class="aside">
+        <RouterLink to="/conungeon/pardon">Your pardon</RouterLink> has {{ broken.length }} of
+        {{ cells.length }} seals broken.
       </p>
       <p v-else class="aside">
         You'll need a computer for this one. Phones don't carry the right tools.
@@ -40,8 +52,11 @@ const cell = computed(() => cells.find(({ lock }) => lock === props.lock)!);
           <h2>The door is open</h2>
           <slot name="lesson" />
           <p>
-            Someone scratched a watchword beside the door: <strong>{{ cell.watchword }}</strong
-            >. Open the Spellbook at the top of the page and say it.
+            You've earned a star in the
+            <RouterLink :to="{ path: '/blog', query: { view: 'stars' } }">Constellation</RouterLink
+            >. Someone also scratched a watchword beside the door:
+            <strong>{{ cell.watchword }}</strong
+            >. Say it in the Spellbook, at the top of the page, to break a seal on your pardon.
           </p>
         </template>
         <p v-else>{{ status }}</p>
@@ -99,7 +114,8 @@ h1 {
 .story .aside {
   font-size: 0.94rem;
 }
-.aside a {
+.aside a,
+.outcome p > a {
   color: var(--arcanaeum-mint);
   padding: 0;
 }
@@ -117,7 +133,8 @@ h1 {
   color: var(--arcanaeum-brass);
 }
 .outcome :deep(strong) {
-  font: 1.25em var(--arcanaeum-font-display);
+  /* Visitors type this, and the display font's g is hard to recognize. */
+  font: 1.1em var(--arcanaeum-font-mono);
   color: var(--arcanaeum-text);
 }
 @media (max-width: 850px) {

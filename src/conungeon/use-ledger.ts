@@ -2,7 +2,7 @@ import { onMounted, onUnmounted } from "vue";
 import type { Cup } from "./cups";
 
 /** What the page hands to visitors in their browser console. */
-export type Ledger = { cards: Cup[] };
+export type Ledger = { cards: Cup[] } | { letter: number[] };
 
 declare global {
   interface Window {
