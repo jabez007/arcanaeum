@@ -3,7 +3,6 @@ import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import ConungeonCell from "@/components/ConungeonCell.vue";
 import CupCard from "@/components/CupCard.vue";
 import { allUpright, deal, turnPair } from "@/conungeon/cups";
-import { usePardon } from "@/conungeon/use-pardon";
 
 declare global {
   interface Window {
@@ -29,7 +28,6 @@ const places = [
   },
 ];
 
-const { watchwords } = usePardon();
 const cards = reactive(deal());
 const chosen = ref<number>();
 const turned = ref(false);
@@ -79,8 +77,8 @@ onUnmounted(() => {
 </script>
 <template>
   <ConungeonCell
+    lock="cups"
     title="You've been sentenced to the Conungeon"
-    puzzle="Three of Cups"
     :status="status"
     :freed="freed"
     :hint-count="3"
@@ -116,10 +114,6 @@ onUnmounted(() => {
       <p>
         You turned a card without asking the table. The rule was only ever in the table, and the
         cards were in your hands the whole time.
-      </p>
-      <p>
-        There's a watchword on the back of the last card: <strong>{{ watchwords.cups }}</strong
-        >. Open the Spellbook at the top of the page and say it.
       </p>
     </template>
 

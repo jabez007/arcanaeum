@@ -49,6 +49,12 @@ const router = createRouter({
       component: () => import("../views/ConungeonView.vue"),
     },
     {
+      path: "/conungeon/channels",
+      name: "seven-channels",
+      meta: { title: "Seven Channels" },
+      component: () => import("../views/SevenChannelsView.vue"),
+    },
+    {
       // Nothing links here until a visitor says a watchword in the Spellbook.
       path: "/conungeon/pardon",
       name: "pardon",

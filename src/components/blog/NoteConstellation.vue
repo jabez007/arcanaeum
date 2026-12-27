@@ -5,7 +5,9 @@ import type { BlogPostMetadata } from "@/blog/types";
 import { usePardon } from "@/conungeon/use-pardon";
 
 const props = defineProps<{ posts: BlogPostMetadata[] }>();
-const { pardoned } = usePardon();
+const { opened } = usePardon();
+// Every note sits at least 30% from the center, or exactly on it when alone. These clear both.
+const earned = { cups: { left: "50%", top: "64%" }, channels: { left: "50%", top: "36%" } };
 const route = useRoute();
 const router = useRouter();
 function select(star: string) {
@@ -71,8 +73,10 @@ const connected = computed(() =>
         {{ i + 1 }}
       </button>
       <RouterLink
-        v-if="pardoned"
+        v-for="lock in opened"
+        :key="lock"
         class="earned"
+        :style="earned[lock]"
         to="/conungeon/pardon"
         aria-label="Your star. Read your pardon"
         title="Your star"
@@ -85,7 +89,12 @@ const connected = computed(() =>
     <div class="legend">
       <h2 id="chart">Constellation</h2>
       <p>Select a star to trace the topics it shares with other notes.</p>
-      <p v-if="pardoned">The bright star near the middle is yours, earned in the Conungeon.</p>
+      <p v-if="opened.length === 1">
+        The bright star near the middle is yours, earned in the Conungeon.
+      </p>
+      <p v-else-if="opened.length">
+        The bright stars near the middle are yours, earned in the Conungeon.
+      </p>
       <div aria-live="polite">
         <RouterLink :to="{ path: '/blog/' + center.slug, query: $route.query }"
           >{{ center.frontmatter.title }} →</RouterLink
@@ -149,11 +158,8 @@ button {
   background: var(--arcanaeum-brass);
   box-shadow: 0 0 22px #ecc68496;
 }
-/* Every note sits at least 30% from the center, or exactly on it when alone. This clears both. */
 .earned {
   position: absolute;
-  left: 50%;
-  top: 64%;
   width: clamp(30px, 5vw, 40px);
   margin: 0;
   transform: translate(-50%, -50%);

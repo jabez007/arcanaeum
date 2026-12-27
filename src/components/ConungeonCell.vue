@@ -1,20 +1,26 @@
 <script setup lang="ts">
-import { ref } from "vue";
-import { usePardon } from "@/conungeon/use-pardon";
+import { computed, ref } from "vue";
+import { cells, usePardon, type Lock } from "@/conungeon/use-pardon";
 
-defineProps<{
+const props = defineProps<{
+  lock: Lock;
   title: string;
-  puzzle: string;
   status: string;
   freed: boolean;
   hintCount: number;
 }>();
 
-const { pardoned } = usePardon();
+const { opened, pardoned } = usePardon();
+const cell = computed(() => cells.find(({ lock }) => lock === props.lock)!);
 const hintsShown = ref(0);
 </script>
 <template>
   <div class="cell">
+    <nav aria-label="Conungeon cells">
+      <RouterLink v-for="{ lock: id, name, path } in cells" :key="id" :to="path">
+        {{ name }}<span v-if="opened.includes(id)" role="img" aria-label="solved"> ✓</span>
+      </RouterLink>
+    </nav>
     <section class="story">
       <h1>{{ title }}</h1>
       <slot name="story" />
@@ -27,12 +33,16 @@ const hintsShown = ref(0);
       </p>
     </section>
 
-    <section class="puzzle" :aria-label="puzzle">
+    <section class="puzzle" :aria-label="cell.name">
       <slot />
       <div class="outcome" role="status">
         <template v-if="freed">
           <h2>The door is open</h2>
           <slot name="lesson" />
+          <p>
+            Someone scratched a watchword beside the door: <strong>{{ cell.watchword }}</strong
+            >. Open the Spellbook at the top of the page and say it.
+          </p>
         </template>
         <p v-else>{{ status }}</p>
       </div>
@@ -54,12 +64,31 @@ const hintsShown = ref(0);
   margin: clamp(1.5rem, 5vh, 3.5rem) auto 5rem;
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto 1fr;
   gap: 2rem clamp(2rem, 5vw, 5rem);
   color: var(--arcanaeum-muted);
 }
 .puzzle {
-  grid-area: 1 / 2 / 3 / 3;
+  grid-area: 2 / 2 / 4 / 3;
+}
+nav {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  border-bottom: 1px solid var(--archive-rule);
+}
+nav a {
+  color: var(--arcanaeum-mint);
+  padding: 0.45rem 0 0.7rem;
+}
+nav a:hover {
+  background: none;
+  color: var(--arcanaeum-text);
+}
+nav a[aria-current="page"] {
+  color: var(--arcanaeum-brass);
+  box-shadow: inset 0 -2px currentColor;
 }
 h1 {
   font: clamp(2rem, 3.6vw, 3.2rem) / 1.2 var(--arcanaeum-font-display);
@@ -134,7 +163,7 @@ h1 {
   .cell {
     display: block;
   }
-  .cell > section + section {
+  .cell > section {
     margin-top: 2rem;
   }
 }

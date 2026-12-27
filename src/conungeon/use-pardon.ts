@@ -1,34 +1,40 @@
 import { computed } from "vue";
 import { createStoredList } from "../blog/composables/stored-list";
 
-// These ship in the public bundle. Finding them there is a fair way to win.
-const watchwords: Record<string, string> = { cups: "oddling" };
-
-function isLock(value: unknown): value is string {
-  return typeof value === "string" && Object.keys(watchwords).includes(value);
-}
+// The watchwords ship in the public bundle. Finding them there is a fair way to win.
+export const cells = [
+  { lock: "cups", name: "Three of Cups", path: "/conungeon", watchword: "oddling" },
+  {
+    lock: "channels",
+    name: "Seven Channels",
+    path: "/conungeon/channels",
+    // Leonhard Euler proved that this puzzle has no fair solution.
+    watchword: "leonhard",
+  },
+] as const;
+export type Lock = (typeof cells)[number]["lock"];
 
 const {
   entries: opened,
   temporary,
   update,
-} = createStoredList<string>("arcanaeum.conungeon", {
-  decode: (saved) => saved.filter(isLock),
+} = createStoredList<Lock>("arcanaeum.conungeon", {
+  decode: (saved) => cells.map((cell) => cell.lock).filter((lock) => saved.includes(lock)),
   slugOf: (lock) => lock,
   insert: (current, lock) => [...current, lock],
 });
 const pardoned = computed(() => opened.value.length > 0);
 
-function lockFor(phrase: string) {
+function cellFor(phrase: string) {
   const spoken = phrase.trim().toLowerCase();
-  return Object.keys(watchwords).find((lock) => watchwords[lock] === spoken);
+  return cells.find((cell) => cell.watchword === spoken);
 }
 
 function speak(phrase: string) {
-  const lock = lockFor(phrase);
+  const lock = cellFor(phrase)?.lock;
   if (lock) update(lock, () => lock);
 }
 
 export function usePardon() {
-  return { pardoned, temporary, watchwords, isWatchword: (p: string) => !!lockFor(p), speak };
+  return { opened, pardoned, temporary, isWatchword: (p: string) => !!cellFor(p), speak };
 }

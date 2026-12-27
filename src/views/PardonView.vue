@@ -1,24 +1,42 @@
 <script setup lang="ts">
-import { usePardon } from "@/conungeon/use-pardon";
+import { computed } from "vue";
+import { cells, usePardon } from "@/conungeon/use-pardon";
 
-const { pardoned, temporary } = usePardon();
+const { opened, pardoned, temporary } = usePardon();
+const remaining = computed(() => cells.filter((cell) => !opened.value.includes(cell.lock)));
 </script>
 <template>
   <article v-if="pardoned" class="pardon">
     <h1>You are pardoned</h1>
     <p>
-      The prisoner turned one card when the table allowed only two. The Archons have checked their
-      rules and find that nobody forbade it. The prisoner is free to go, and has earned a star.
+      The prisoner cheated at a puzzle that could not be won fairly. The Archons have checked their
+      rules and find that nobody forbade it. The prisoner is free to go, and has earned a star for
+      each puzzle solved.
     </p>
-    <h2>How you did it</h2>
-    <p>
-      Turning two cards never changes whether the number of reversed cards is odd or even. You
-      started with one, so fair moves could never reach zero.
-    </p>
-    <p>
-      The two-card rule ran in your browser, and you control your browser. Any visitor can change
-      what a page holds, on any site. That's why a server has to check every rule again for itself.
-    </p>
+    <template v-if="opened.includes('cups')">
+      <h2>How you turned the cups</h2>
+      <p>
+        Turning two cards never changes whether the number of reversed cards is odd or even. You
+        started with one, so fair moves could never reach zero.
+      </p>
+      <p>
+        The two-card rule ran in your browser, and you control your browser. Any visitor can change
+        what a page holds, on any site. That's why a server has to check every rule again for
+        itself.
+      </p>
+    </template>
+    <template v-if="opened.includes('channels')">
+      <h2>How you filled the channels</h2>
+      <p>
+        Passing through a stone uses two channels, so a stone with an odd number has to start or end
+        your path. All four were odd. In 1736 Leonhard Euler used the same argument to prove that
+        nobody could cross all seven bridges of Königsberg exactly once.
+      </p>
+      <p>
+        A disabled button only asks your browser not to press it. You can edit that request away on
+        any site, so a server has to refuse the action too.
+      </p>
+    </template>
     <footer>
       <p>jabez007 <span>Vice Magus of the Spire</span></p>
       <svg viewBox="-50 -50 100 100" aria-hidden="true" stroke-linejoin="round">
@@ -33,15 +51,19 @@ const { pardoned, temporary } = usePardon();
     </footer>
     <p class="next">
       <RouterLink :to="{ path: '/blog', query: { view: 'stars' } }"
-        >Find your star in the Constellation</RouterLink
+        >{{ opened.length > 1 ? "Find your stars" : "Find your star" }} in the
+        Constellation</RouterLink
       >
       <small v-if="temporary"
-        >This browser wouldn't save your pardon. The star will last until you reload.</small
+        >This browser wouldn't save your pardon. It will last until you reload.</small
       >
       <small v-else
-        >Your star is saved in this browser. To light it in another one, say the watchword in the
+        >Your pardon is saved in this browser. To claim it in another one, say each watchword in the
         Spellbook there.</small
       >
+    </p>
+    <p v-for="cell in remaining" :key="cell.lock" class="next">
+      Another cell is still locked. <RouterLink :to="cell.path">Try {{ cell.name }}</RouterLink>
     </p>
   </article>
   <article v-else class="pardon">
