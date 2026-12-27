@@ -100,16 +100,16 @@ watch(item, () => {
         :to="{ name: 'heur-aegis-dex' }"
       />
       <AppCard
-        title="The Forgotten Pepper"
-        icon="pepper"
-        description="My wife’s kitchen adventures"
-        to="https://theforgottenpepper.com"
-      />
-      <AppCard
         title="The Conungeon"
         icon="gaol"
         description="Escape an unfair puzzle"
         :to="{ name: 'conungeon' }"
+      />
+      <AppCard
+        title="The Forgotten Pepper"
+        icon="pepper"
+        description="My wife’s kitchen adventures"
+        to="https://theforgottenpepper.com"
       />
     </nav>
     <ArchiveShelf />
@@ -307,14 +307,15 @@ li span {
 }
 #tools {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, max-content);
+  justify-content: space-between;
   justify-items: start;
   padding: 30px 0 40px;
   border-top: 1px solid var(--archive-rule);
   gap: 22px 12px;
 }
 /* Each breakpoint keeps the longest tool name on one line. */
-@media (max-width: 1263px) {
+@media (max-width: 1149px) {
   #tools {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
