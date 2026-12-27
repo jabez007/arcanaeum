@@ -37,6 +37,19 @@ const remaining = computed(() => cells.filter((cell) => !opened.value.includes(c
         any site, so a server has to refuse the action too.
       </p>
     </template>
+    <template v-if="opened.includes('stones')">
+      <h2>How you ordered the stones</h2>
+      <p>
+        Every slide swaps a stone with the gap, and bringing the gap home takes an even number of
+        swaps. Exchanging two stones takes an odd number. William Woolsey Johnson and William Story
+        published the proof in 1879.
+      </p>
+      <p>
+        Sites keep all sorts of notes in your browser, such as settings and shopping carts. You can
+        rewrite any of them, so a server should never take a browser's word for who you are or what
+        you're allowed to do.
+      </p>
+    </template>
     <footer>
       <p>jabez007 <span>Vice Magus of the Spire</span></p>
       <svg viewBox="-50 -50 100 100" aria-hidden="true" stroke-linejoin="round">
@@ -62,8 +75,11 @@ const remaining = computed(() => cells.filter((cell) => !opened.value.includes(c
         Spellbook there.</small
       >
     </p>
-    <p v-for="cell in remaining" :key="cell.lock" class="next">
-      Another cell is still locked. <RouterLink :to="cell.path">Try {{ cell.name }}</RouterLink>
+    <p v-if="remaining.length" class="next">
+      Still locked:
+      <template v-for="(cell, index) in remaining" :key="cell.lock"
+        >{{ index ? ", " : "" }}<RouterLink :to="cell.path">{{ cell.name }}</RouterLink></template
+      >
     </p>
   </article>
   <article v-else class="pardon">

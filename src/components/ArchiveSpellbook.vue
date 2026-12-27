@@ -20,6 +20,7 @@ const destinations = [
   { title: "Heur Aegis DEX", to: "/heur-aegis-dex" },
   { title: "The Conungeon", to: "/conungeon" },
   { title: "Seven Channels", to: "/conungeon/channels" },
+  { title: "Fifteen Stones", to: "/conungeon/stones" },
   ...getAllPosts().map(({ slug, frontmatter }) => ({
     title: frontmatter.title,
     to: "/blog/" + slug,

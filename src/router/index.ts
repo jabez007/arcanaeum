@@ -55,6 +55,12 @@ const router = createRouter({
       component: () => import("../views/SevenChannelsView.vue"),
     },
     {
+      path: "/conungeon/stones",
+      name: "fifteen-stones",
+      meta: { title: "Fifteen Stones" },
+      component: () => import("../views/FifteenStonesView.vue"),
+    },
+    {
       // Nothing links here until a visitor says a watchword in the Spellbook.
       path: "/conungeon/pardon",
       name: "pardon",

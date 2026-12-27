@@ -11,6 +11,13 @@ export const cells = [
     // Leonhard Euler proved that this puzzle has no fair solution.
     watchword: "leonhard",
   },
+  {
+    lock: "stones",
+    name: "Fifteen Stones",
+    path: "/conungeon/stones",
+    // William Woolsey Johnson helped prove the same of this one.
+    watchword: "woolsey",
+  },
 ] as const;
 export type Lock = (typeof cells)[number]["lock"];
 

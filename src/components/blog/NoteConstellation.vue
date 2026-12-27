@@ -7,7 +7,11 @@ import { usePardon } from "@/conungeon/use-pardon";
 const props = defineProps<{ posts: BlogPostMetadata[] }>();
 const { opened } = usePardon();
 // Every note sits at least 30% from the center, or exactly on it when alone. These clear both.
-const earned = { cups: { left: "50%", top: "64%" }, channels: { left: "50%", top: "36%" } };
+const earned = {
+  cups: { left: "50%", top: "64%" },
+  channels: { left: "50%", top: "36%" },
+  stones: { left: "63%", top: "50%" },
+};
 const route = useRoute();
 const router = useRouter();
 function select(star: string) {

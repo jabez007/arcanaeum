@@ -74,8 +74,9 @@ const hintsShown = ref(0);
 nav {
   grid-column: 1 / -1;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.75rem;
+  align-items: end;
+  gap: clamp(0.75rem, 3vw, 1.75rem);
+  line-height: 1.35;
   border-bottom: 1px solid var(--archive-rule);
 }
 nav a {

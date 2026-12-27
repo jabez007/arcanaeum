@@ -25,6 +25,10 @@ const { carve, touch, follow, lift, allLit } = await server.ssrLoadModule(
   "/src/conungeon/channels.ts",
 );
 
+const { start, slide, misplaced, parseBoard } = await server.ssrLoadModule(
+  "/src/conungeon/stones.ts",
+);
+
 for (const reversed of [0, 1, 2]) {
   test(`turning pairs can never free a visitor when card ${reversed} is reversed`, () => {
     const seen = new Set();
@@ -127,6 +131,67 @@ test("crossing a lit channel puts it out", () => {
   follow(tablet, 4);
   assert.equal(tablet.channels[4].lit, false);
   assert.equal(tablet.hand, "North");
+});
+
+const ordered = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 0];
+
+/** Slides can never change this value, so boards that disagree cannot reach each other. */
+function parity(board) {
+  let inversions = 0;
+  for (let i = 0; i < 16; i += 1) {
+    for (let j = i + 1; j < 16; j += 1) if (board[i] > board[j]) inversions += 1;
+  }
+  const gap = board.indexOf(0);
+  return (inversions + Math.floor(gap / 4) + (gap % 4)) % 2;
+}
+
+test("no number of slides can put the fifteen stones in order", () => {
+  assert.notEqual(parity(start), parity(ordered));
+  // Try every slide with the gap in each square, over 15 arrangements of the stones.
+  let slides = 0;
+  for (let turn = 0; turn < 15; turn += 1) {
+    const stones = ordered.slice(0, 15);
+    stones.push(...stones.splice(0, turn));
+    for (let gap = 0; gap < 16; gap += 1) {
+      const board = stones.toSpliced(gap, 0, 0);
+      for (const move of stones.map((stone) => slide(board, stone)).filter(Boolean)) {
+        assert.equal(parity(move), parity(board));
+        slides += 1;
+      }
+    }
+  }
+  // A 4 by 4 grid has 24 neighboring pairs, and each works in both directions.
+  assert.equal(slides, 15 * 48);
+});
+
+test("only a stone beside the gap can slide, and rows do not wrap", () => {
+  assert.deepEqual(slide(start, 14), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 0, 14]);
+  assert.equal(slide(start, 11), undefined);
+  assert.equal(slide(start, 1), undefined);
+  const gapAtRowStart = [1, 2, 3, 4, 0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 14];
+  assert.equal(slide(gapAtRowStart, 4), undefined);
+});
+
+test("swapping the last two saved stones puts the tablet in order", () => {
+  assert.equal(misplaced(start), 2);
+  assert.equal(misplaced(parseBoard(JSON.stringify(start).replace("15,14", "14,15"))), 0);
+});
+
+test("a saved tablet that is not one of each stone is refused", () => {
+  assert.deepEqual(parseBoard(JSON.stringify(start)), start);
+  for (const text of [
+    "",
+    "null",
+    "{}",
+    "[1,2,3",
+    "[]",
+    JSON.stringify(ordered.slice(0, 15)),
+    JSON.stringify([...ordered, 0]),
+    JSON.stringify(ordered.map((stone) => stone || 15)),
+    JSON.stringify(ordered.map(String)),
+  ]) {
+    assert.equal(parseBoard(text), undefined, text);
+  }
 });
 
 function reload(saved) {
