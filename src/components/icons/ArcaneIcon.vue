@@ -2,7 +2,7 @@
 import { computed } from "vue";
 
 const props = defineProps<{
-  name: "cipher" | "pepper" | "tome" | "magus" | "aegis" | "home";
+  name: "cipher" | "pepper" | "tome" | "magus" | "aegis" | "home" | "gaol";
   size?: number | string;
 }>();
 
@@ -48,6 +48,14 @@ const icons = {
     viewBox: "0 0 24 24",
     path: `M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z
            M12 8l4 4-4 4-4-4z`,
+  },
+  gaol: {
+    // An arched cell door with bars and a lock
+    viewBox: "0 0 24 24",
+    path: `M4 22V11a8 8 0 0 1 16 0v11z
+           M9 22V3.6 M15 22V3.6
+           M4 12h16
+           M10.5 15.5h3v3h-3z`,
   },
   home: {
     // A simple house with arcane sharp edges

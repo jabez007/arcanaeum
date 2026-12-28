@@ -68,6 +68,25 @@ test("a bookmark toggle reads repaired data even before the next storage event",
   assert.equal(temporary.value, false);
 });
 
+test("the next bookmark replaces invalid JSON and keeps the ones this tab last read", () => {
+  const { toggleBookmark, temporary } = useBookmarks();
+  const key = "arcanaeum.bookmarks";
+  toggleBookmark(first);
+  storage.set(key, "{");
+  toggleBookmark(second);
+  assert.deepEqual(JSON.parse(storage.get(key)), [first, second]);
+  assert.equal(temporary.value, false);
+});
+
+test("clearing the reading history also removes invalid JSON", () => {
+  const { clear, temporary } = useReadingHistory();
+  const key = "arcanaeum.reading";
+  storage.set(key, "{");
+  clear();
+  assert.equal(storage.has(key), false);
+  assert.equal(temporary.value, false);
+});
+
 test("recording progress after another tab clears history cannot restore old notes", () => {
   const { remember, unfinished } = useReadingHistory();
   const key = "arcanaeum.reading";

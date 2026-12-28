@@ -21,21 +21,29 @@ export function createStoredList<T>(key: string, { decode, slugOf, insert }: Lis
     return value === undefined ? rest : insert(rest, value);
   }
 
-  function read() {
+  /** Blocked storage may still hold a good list, so writes must wait. Invalid text can be replaced. */
+  function read(): "read" | "invalid" | "blocked" {
+    let text: string | null;
     try {
-      const saved: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
-      lastSaved = Array.isArray(saved) ? decode(saved) : [];
-      return true;
+      text = localStorage.getItem(key);
     } catch {
-      return false;
+      return "blocked";
+    }
+    try {
+      const saved: unknown = JSON.parse(text ?? "[]");
+      lastSaved = Array.isArray(saved) ? decode(saved) : [];
+      return "read";
+    } catch {
+      // Keep the list this tab last read, so the next write restores it.
+      return "invalid";
     }
   }
 
-  function refresh(readable = read()) {
+  function refresh(result = read()) {
     let current = lastSaved;
     for (const [slug, value] of pending) current = apply(current, slug, value);
     entries.value = current;
-    temporary.value = !readable || pending.size > 0;
+    temporary.value = result !== "read" || pending.size > 0;
   }
 
   function persist() {
@@ -51,32 +59,33 @@ export function createStoredList<T>(key: string, { decode, slugOf, insert }: Lis
   }
 
   function update(slug: string, change: (previous: T | undefined) => T | undefined) {
-    const readable = read();
+    const result = read();
     const previous = pending.has(slug)
       ? pending.get(slug)
       : lastSaved.find((entry) => slugOf(entry) === slug);
     const next = change(previous);
     // When a read fails, even an apparently absent note may still need removal.
-    if (!readable || next !== previous) {
+    // After invalid text, an unchanged note still needs a write to repair the list.
+    if (result !== "read" || next !== previous) {
       // Reinsert so repeated progress updates retain their most recent order.
       pending.delete(slug);
       pending.set(slug, next);
     }
-    refresh(readable);
-    if (readable && pending.size) persist();
+    refresh(result);
+    if (result !== "blocked" && pending.size) persist();
   }
 
   function clear() {
-    const readable = read();
+    const result = read();
     // Discard pending additions, including any pushed off the limited history shelf.
-    if (readable) {
-      pending.clear();
-    } else {
+    if (result === "blocked") {
       for (const slug of pending.keys()) pending.set(slug, undefined);
+    } else {
+      pending.clear();
     }
     for (const entry of lastSaved) pending.set(slugOf(entry), undefined);
-    refresh(readable);
-    if (readable) persist();
+    refresh(result);
+    if (result !== "blocked") persist();
   }
 
   function onStorage(event: StorageEvent) {

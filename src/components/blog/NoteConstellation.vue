@@ -2,8 +2,18 @@
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { BlogPostMetadata } from "@/blog/types";
+import { everyCell, usePardon } from "@/conungeon/use-pardon";
 
 const props = defineProps<{ posts: BlogPostMetadata[] }>();
+const { stars: solved } = usePardon();
+// Every note sits at least 30% from the center, or exactly on it when alone. These clear both.
+const earned = {
+  cups: { left: "50%", top: "64%" },
+  channels: { left: "50%", top: "36%" },
+  stones: { left: "63%", top: "50%" },
+  familiar: { left: "37%", top: "50%" },
+};
+const own = computed(() => everyCell.filter((cell) => solved.value.includes(cell.lock)));
 const route = useRoute();
 const router = useRouter();
 function select(star: string) {
@@ -68,10 +78,29 @@ const connected = computed(() =>
       >
         {{ i + 1 }}
       </button>
+      <RouterLink
+        v-for="cell in own"
+        :key="cell.lock"
+        class="earned"
+        :style="earned[cell.lock]"
+        :to="cell.path"
+        :aria-label="`Your star for ${cell.name}`"
+        :title="`Your star for ${cell.name}`"
+      >
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <path fill="#ecc684" d="M20 0Q20 20 0 20Q20 20 20 40Q20 20 40 20Q20 20 20 0" />
+        </svg>
+      </RouterLink>
     </div>
     <div class="legend">
       <h2 id="chart">Constellation</h2>
       <p>Select a star to trace the topics it shares with other notes.</p>
+      <p v-if="own.length === 1">
+        The bright star near the middle is yours, earned in the Conungeon.
+      </p>
+      <p v-else-if="own.length">
+        The bright stars near the middle are yours, earned in the Conungeon.
+      </p>
       <div aria-live="polite">
         <RouterLink :to="{ path: '/blog/' + center.slug, query: $route.query }"
           >{{ center.frontmatter.title }} →</RouterLink
@@ -134,6 +163,16 @@ button {
   color: var(--arcanaeum-ink);
   background: var(--arcanaeum-brass);
   box-shadow: 0 0 22px #ecc68496;
+}
+.earned {
+  position: absolute;
+  width: clamp(30px, 5vw, 40px);
+  margin: 0;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 9px #ecc684b0);
+}
+.earned:hover {
+  background: none;
 }
 h2 {
   font: 1.6rem var(--arcanaeum-font-display);
